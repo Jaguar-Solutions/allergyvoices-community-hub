@@ -332,7 +332,7 @@ as a demonstration of fictional restaurants.
 
 | Surface | Where |
 | --- | --- |
-| Marketing, pricing, product explanation | `allergyvoices.com/menus` (this repo) |
+| Marketing, pricing, product explanation | `allergyvoices.com/menu-builder` (this repo) |
 | Public restaurant menus | `menus.allergyvoices.com/r/:slug` |
 | Restaurant portal (Phase 2) | `menus.allergyvoices.com/dashboard` |
 | Menu API | `menus.allergyvoices.com/api/...` |

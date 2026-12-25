@@ -25,6 +25,10 @@ const SchoolTeens = lazy(() => import("./pages/SchoolTeens"));
 const About = lazy(() => import("./pages/About"));
 const Policies = lazy(() => import("./pages/Policies"));
 
+const MenuBuilder = lazy(() => import("./pages/MenuBuilder"));
+const MenuPricing = lazy(() => import("./pages/MenuPricing"));
+const MenuGetStarted = lazy(() => import("./pages/MenuGetStarted"));
+
 // Restaurant Allergy Transparency Program
 const ProgramLanding = lazy(() => import("./pages/restaurants/ProgramLanding"));
 const RestaurantSurvey = lazy(() => import("./pages/restaurants/Survey"));
@@ -90,6 +94,9 @@ const App = () => (
             {/* Restaurant transparency program.
                 The static child routes are declared before the :slug profile
                 route so a reserved word can never resolve to a listing. */}
+            <Route path="/menu-builder" element={<MenuBuilder />} />
+            <Route path="/menu-builder/pricing" element={<MenuPricing />} />
+            <Route path="/menu-builder/get-started" element={<MenuGetStarted />} />
             <Route path="/restaurants" element={<ProgramLanding />} />
             <Route path="/restaurants/participate" element={<RestaurantSurvey />} />
             <Route path="/restaurants/submitted" element={<RestaurantSubmitted />} />

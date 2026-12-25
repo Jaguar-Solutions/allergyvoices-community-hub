@@ -18,12 +18,12 @@ const OPTIONS = [
     key: "wants_menu_help",
     label: "I'm interested in help creating an allergen menu",
     /**
-     * The fee is disclosed here and only here — after the restaurant has
-     * expressed interest, and after its free listing is already secured. It
-     * is never mentioned inside the survey, where it would read as a
-     * condition of taking part.
+     * Shown only after the restaurant expresses interest, when its free
+     * listing is already secured. Never mention the price inside the survey,
+     * where it would read as a condition of taking part. Keep it the same as
+     * MenuPricing.tsx.
      */
-    note: "We build these for a small fee that covers our time. We'll explain what's involved before anything is agreed — it makes no difference to your free listing.",
+    note: "Setup and the first 60 days are free, then $19 a month per location for your first year if you choose to continue. It makes no difference to your free listing.",
   },
   {
     key: "wants_updates",

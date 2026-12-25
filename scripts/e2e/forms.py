@@ -229,7 +229,8 @@ with sync_playwright() as p:
     INTERACTIVE = ("link", "button", "checkbox", "radio", "textbox", "combobox", "switch")
 
     for path in ["/", "/restaurants", "/restaurants/directory", "/restaurants/participate",
-                 "/dining", "/resources", "/recalls", "/about", "/findings"]:
+                 "/dining", "/resources", "/recalls", "/about", "/findings",
+                 "/menu-builder", "/menu-builder/pricing", "/menu-builder/get-started"]:
         pg.goto(B + path)
         pg.wait_for_load_state("networkidle")
         pg.wait_for_timeout(900)
@@ -261,7 +262,9 @@ with sync_playwright() as p:
     print("\n=== MOBILE 390px ===")
     m = b.new_page(viewport={"width": 390, "height": 844})
     for path, shot in [("/", "m-home"), ("/restaurants/participate", "m-survey"),
-                       ("/restaurants#help-your-city", "m-city"), ("/restaurants/directory", "m-dir")]:
+                       ("/restaurants#help-your-city", "m-city"), ("/restaurants/directory", "m-dir"),
+                       ("/menu-builder", "m-menu"), ("/menu-builder/pricing", "m-menu-pricing"),
+                       ("/menu-builder/get-started", "m-menu-start")]:
         m.goto(B + path); m.wait_for_load_state("networkidle"); m.wait_for_timeout(1200)
         overflow = m.evaluate("() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1")
         if overflow:

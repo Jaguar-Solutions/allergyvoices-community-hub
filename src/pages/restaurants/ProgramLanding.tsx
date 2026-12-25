@@ -176,9 +176,16 @@ const ProgramLanding = () => (
               <p className="mt-3 max-w-2xl font-inter leading-relaxed text-muted-foreground">
                 An allergen menu lists which of your dishes contain which
                 allergens, so families can check before they arrive and your
-                staff have something to point to. We build them for a small fee
-                that covers our time — ask us any time, or tick the box on the
-                thank-you page after you submit.
+                staff have something to point to. With
+                MenuBuilder, setup and the first 60 days are free, then $19 a
+                month per location for your first year if you choose to
+                continue.{" "}
+                <Link
+                  to="/menu-builder"
+                  className="font-semibold text-primary underline underline-offset-4"
+                >
+                  See how MenuBuilder works
+                </Link>
               </p>
               <p className="mt-3 max-w-2xl font-inter text-sm leading-relaxed text-muted-foreground">
                 <strong className="font-semibold text-foreground">

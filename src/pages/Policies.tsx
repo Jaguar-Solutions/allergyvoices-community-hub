@@ -18,7 +18,7 @@ import { Disclaimer } from "@/components/layout";
  * intentions, not as commitments, because no deletion job exists yet.
  */
 
-const UPDATED = "August 9, 2026";
+const UPDATED = "December 25, 2026";
 
 interface Doc {
   slug: string;
@@ -40,6 +40,7 @@ const DOCS: Doc[] = [
           "**Newsletter signups.** Your email address, and nothing else, when you join from the homepage or tick the box on a form.",
           "**Restaurant survey submissions.** Business details about a restaurant — name, address, phone, website, cuisine — together with its answers about allergy practices. Separately, a private contact name, position and email for the person who filled it in.",
           "**City and ambassador requests.** Your name, email, city and state, and anything you write in the message field.",
+          "**MenuBuilder setup requests.** Restaurant name, city and state, your name and email, and a phone number and website or menu link if you give them. The request reaches our team by email.",
           "**Basic request data.** Our host records standard web server logs. We do not run advertising or cross-site tracking, and we do not sell or share personal information.",
         ],
       },
@@ -48,14 +49,14 @@ const DOCS: Doc[] = [
         body: [
           "Published restaurant listings show the restaurant's business information and its answers about allergy practices. That is the point of the directory, and no listing appears without the restaurant's permission.",
           "**The private contact name, position and email are never published.** They are stored in a separate table with no public read access of any kind, are used only to contact the restaurant about its own listing, and are excluded from the data the public site can read at all.",
-          "Newsletter, city-request and ambassador details are never published.",
+          "Newsletter, city-request, ambassador and MenuBuilder setup request details are never published.",
         ],
       },
       {
         heading: "Third parties we use",
         body: [
           "**Supabase** hosts our database and runs the functions that process form submissions.",
-          "**Resend** delivers transactional email — survey confirmations, listing updates and improvement reports.",
+          "**Resend** delivers transactional email — survey confirmations, listing updates and improvement reports — and sends MenuBuilder setup requests to our team.",
           "**MailerLite** manages the newsletter list, where you have asked to join it.",
           "**Hostinger** serves the website.",
           "Each processes data on our behalf under their own terms. We do not pass your information to anyone else.",
@@ -64,7 +65,7 @@ const DOCS: Doc[] = [
       {
         heading: "How long we keep it",
         body: [
-          "Restaurant submissions are kept as a version history so a listing can be corrected and audited. Newsletter addresses are kept until you unsubscribe. City and ambassador requests are kept while we are still working through expansion in that area.",
+          "Restaurant submissions are kept as a version history so a listing can be corrected and audited. Newsletter addresses are kept until you unsubscribe. City and ambassador requests are kept while we are still working through expansion in that area. MenuBuilder setup requests are kept while we discuss and carry out your setup.",
         ],
       },
       {

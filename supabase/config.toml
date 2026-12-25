@@ -33,3 +33,7 @@ verify_jwt = false
 # emails the team, and subscribes the person if they asked.
 [functions.city-request]
 verify_jwt = false
+
+# Public, fixed-recipient restaurant setup requests.
+[functions.menu-builder-request]
+verify_jwt = false

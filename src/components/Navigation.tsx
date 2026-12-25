@@ -39,7 +39,13 @@ const NAV: NavGroup[] = [
   },
   { name: "Recalls", href: "/recalls" },
   { name: "Findings", href: "/findings" },
-  { name: "For Restaurants", href: "/restaurants" },
+  {
+    name: "For Restaurants",
+    children: [
+      { name: "MenuBuilder", href: "/menu-builder", description: "Create an interactive allergen menu" },
+      { name: "Free directory listing", href: "/restaurants", description: "Share your restaurant’s allergy practices" },
+    ],
+  },
   { name: "About", href: "/about" },
 ];
 
@@ -223,7 +229,7 @@ const Navigation = () => {
 
         {/* Mobile menu */}
         {isMobileOpen && (
-          <div className="lg:hidden origin-top border-t border-border/60 bg-background/95 py-4 backdrop-blur-xl backdrop-saturate-150 animate-in fade-in-0 slide-in-from-top-2 duration-200 ease-out">
+          <div className="lg:hidden max-h-[calc(100dvh-4rem)] overflow-y-auto origin-top border-t border-border/60 bg-background/95 py-4 backdrop-blur-xl backdrop-saturate-150 animate-in fade-in-0 slide-in-from-top-2 duration-200 ease-out">
             <ul className="flex flex-col gap-1">
               {NAV.flatMap((group) => {
                 if (group.children) {
