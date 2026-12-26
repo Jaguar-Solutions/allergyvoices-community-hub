@@ -1,6 +1,5 @@
-import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { SCHEMA_VERSION } from "../../../supabase/functions/restaurant-submit/handler";
 
 import {
   ALL_QUESTIONS,
@@ -100,20 +99,9 @@ describe("survey definition", () => {
   });
 
   it("matches the schema version the submit function writes", () => {
-    // The edge function runs on Deno and cannot import from src/, so the
-    // constant is duplicated there. This is what keeps the copies honest.
-    const source = readFileSync(
-      fileURLToPath(
-        new URL(
-          "../../../supabase/functions/restaurant-submit/index.ts",
-          import.meta.url,
-        ),
-      ),
-      "utf8",
-    );
-    const match = source.match(/schema_version:\s*(\d+)/);
-    expect(match, "no schema_version found in restaurant-submit").not.toBeNull();
-    expect(Number(match![1])).toBe(SURVEY_SCHEMA_VERSION);
+    // Edge functions cannot import from src/, so the constant is duplicated
+    // there. This is what keeps the copies honest.
+    expect(SCHEMA_VERSION).toBe(SURVEY_SCHEMA_VERSION);
   });
 });
 

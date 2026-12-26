@@ -14,6 +14,11 @@ export function formatRequest(value: unknown): SetupRequest | null {
     if (key === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text)) return null;
     lines.push(`${key}: ${text}`);
   }
+  // Campaign attribution is a bonus: anything unusable is ignored, never refused.
+  const source = typeof data.source === "string" ? data.source.trim() : "";
+  if (source && source.length <= 200 && !/[\p{Cc}\u2028\u2029]/u.test(source)) {
+    lines.push(`source: ${source}`);
+  }
   return {
     restaurant: String(data.restaurant).trim(),
     email: String(data.email).trim(),

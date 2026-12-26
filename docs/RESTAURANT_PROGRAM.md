@@ -75,6 +75,7 @@ admin access" — and RLS returns nothing even if you bypass the UI.
 ### 3. Deploy the edge functions (required to accept submissions)
 
 ```bash
+supabase functions deploy restaurant-interests
 supabase functions deploy restaurant-submit
 supabase functions deploy geocode-address
 ```
@@ -209,6 +210,62 @@ Publishing is blocked — in the UI *and* by a database constraint — for any
 restaurant whose consent is "No". A restaurant that asked to be contacted
 first is publishable, but the admin sees a warning with their email address.
 
+## Repeat submissions held for review
+
+The survey is anonymous, and a listing's name, city and state are public. So a
+repeat submission changes the listing and contact directly only if the listing
+has **never been published** and the contact email equals the one on file.
+Every other repeat submission is held:
+
+- The listing, its status, its consent and its contact stay as they were.
+- The proposed details, contact and answers are kept only in the
+  `resubmission_held` event. They are **not** a version, so publishing, editing,
+  the CSV export and the improvement report never use them.
+- Activity shows `resubmission_held`, with the sender and a submission id.
+- The team gets an email comparing current and proposed details. If the sender
+  asked not to be published, the subject starts with "ACTION NEEDED".
+
+The sender sees the normal thank-you page and email, and is not told.
+
+One exception: a never-published, self-submitted listing with no contact, no
+answers and status "New submission" is what a failed first attempt leaves
+behind. The next submission completes it.
+
+**First,** ask the contact already on file whether the change is theirs. An
+email address that matches proves little, because anyone can type it.
+
+**To reject it,** do nothing.
+
+**To apply it:**
+
+1. Copy the proposed details from the email into "Listing details" and press "Save details".
+2. Copy the answers into a new version, using the submission id from the email:
+
+   ```sql
+   insert into public.restaurant_submissions
+     (id, restaurant_id, version, answers, schema_version, submitted_at)
+   select (e.payload->>'submission_id')::uuid, e.restaurant_id,
+          coalesce((select max(s.version) from public.restaurant_submissions s
+                    where s.restaurant_id = e.restaurant_id), 0) + 1,
+          e.payload->'answers', (e.payload->>'schema_version')::int, e.created_at
+   from public.restaurant_events e
+   where e.event_type = 'resubmission_held'
+     and e.payload->>'submission_id' = '<submission id>';
+   ```
+
+   It should report one row. Running it again fails rather than adding a copy.
+3. Reload the listing, read the answers, then press "Republish latest version"
+   (or "Publish to directory").
+4. If the contact changed, update it in the SQL editor (there is no screen for this):
+   `update public.restaurant_contacts set manager_name = '...', manager_email = '...', position = '...' where restaurant_id = '<listing id>' and is_primary;`
+
+**If they no longer want to be listed:** if the listing is published, press
+"Hide listing" first. Then set consent to "No". The database refuses "No" on a
+listing that is still published.
+
+If the email is lost, the whole proposal is in `restaurant_events.payload`. It
+contains contact details. Only admins can read that table.
+
 ## Admin email
 
 `restaurant-notify` sends on an admin's behalf. Two things keep it safe:
@@ -231,7 +288,8 @@ anon key returns 401, and a genuine admin returns 200.
 
 ```
 Survey form
-  └─> restaurant-submit edge function (validates, spam-checks, dedupes)
+  └─> restaurant-submit edge function (validates, spam-checks, rate limits, dedupes;
+        holds unverified changes to an existing listing for review)
         ├─> restaurants            (no PII)
         ├─> restaurant_contacts    (manager name/email — never public)
         └─> restaurant_submissions (version 1, append-only)
