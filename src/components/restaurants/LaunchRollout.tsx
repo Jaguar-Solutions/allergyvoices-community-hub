@@ -63,8 +63,8 @@ export function LaunchRollout({ className }: { className?: string }) {
         </details>
 
         <p className="mt-4 font-inter text-sm text-muted-foreground">
-          Currently enrolling in {LAUNCH_REGION.cities.join(", ")} and
-          surrounding communities — and open to restaurants in every state.
+          Restaurants in every state can take part now, not only in{" "}
+          {LAUNCH_REGION.name}.
         </p>
       </Container>
     </Section>

@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import {
   AlertTriangle,
@@ -28,6 +28,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { LAUNCH_BADGE, LAUNCH_CITIES_PHRASE } from "@/config/launch";
 import { useQuery } from "@tanstack/react-query";
 import { fetchPublishedRestaurants } from "@/program/api";
+import { EMAIL_RE } from "@/lib/email";
 import { useToast } from "@/hooks/use-toast";
 
 const QUICK_LINKS = [
@@ -97,24 +98,31 @@ const Index = () => {
   const hasListings = (listings?.length ?? 0) > 0;
 
   const [email, setEmail] = useState("");
+  const [honeypot, setHoneypot] = useState("");
+  const [emailError, setEmailError] = useState("");
+  const emailInput = useRef<HTMLInputElement>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const { toast } = useToast();
 
   const handleEmailSignup = async (e: FormEvent) => {
     e.preventDefault();
-    if (!email || !email.includes("@")) {
-      toast({
-        title: "Invalid email",
-        description: "Please enter a valid email address.",
-        variant: "destructive",
-      });
+    const address = email.trim();
+    if (!EMAIL_RE.test(address)) {
+      setEmailError("Please enter a valid email address.");
+      emailInput.current?.focus();
+      return;
+    }
+    setEmailError("");
+    // Only a bot fills this in. Answer as usual so it learns nothing.
+    if (honeypot) {
+      setIsSuccess(true);
       return;
     }
 
     setIsSubmitting(true);
     try {
-      const { error } = await supabase.from("subscribers").insert([{ email }]);
+      const { error } = await supabase.from("subscribers").insert([{ email: address }]);
       if (error) {
         if (error.code === "23505") {
           toast({ title: "Already subscribed", description: "This email is already on our list!" });
@@ -178,7 +186,7 @@ const Index = () => {
               </p>
               <p className="font-inter text-base text-muted-foreground leading-relaxed max-w-xl">
                 We&apos;re also building a nationwide restaurant
-                allergy-transparency directory, enrolling first in{" "}
+                allergy-transparency directory, starting in{" "}
                 {LAUNCH_CITIES_PHRASE}.
               </p>
               <div className="flex flex-col sm:flex-row gap-3">
@@ -224,8 +232,8 @@ const Index = () => {
                     aria-hidden="true"
                   />
                 </Link>
-                <Link to="/menu-builder" className="inline-block py-1 font-inter text-sm font-semibold text-primary underline underline-offset-4">
-                  Create an interactive allergen menu with MenuBuilder
+                <Link to="/restaurants" className="inline-flex min-h-11 items-center font-inter text-sm font-semibold text-primary underline underline-offset-4">
+                  Options for restaurants
                 </Link>
               </div>
             </div>
@@ -397,13 +405,28 @@ const Index = () => {
               </Button>
             </div>
           ) : (
-            <form onSubmit={handleEmailSignup} className="max-w-md mx-auto">
+            <form onSubmit={handleEmailSignup} noValidate className="max-w-md mx-auto">
+              {/* Honeypot: hidden from people, filled in by bots. */}
+              <div className="sr-only" aria-hidden="true">
+                <label htmlFor="join-company">Leave this field empty</label>
+                <input
+                  id="join-company"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={honeypot}
+                  onChange={(e) => setHoneypot(e.target.value)}
+                />
+              </div>
               <label htmlFor="join-email" className="sr-only">
                 Email address
               </label>
               <div className="flex flex-col sm:flex-row gap-3">
                 <Input
                   id="join-email"
+                  ref={emailInput}
+                  autoComplete="email"
+                  aria-invalid={emailError ? true : undefined}
+                  aria-describedby={emailError ? "join-email-error" : undefined}
                   type="email"
                   placeholder="Enter your email"
                   value={email}
@@ -415,6 +438,11 @@ const Index = () => {
                   {isSubmitting ? "Joining..." : "Join the Voices"}
                 </Button>
               </div>
+              {emailError && (
+                <p id="join-email-error" role="alert" className="mt-2 text-left font-inter text-sm font-medium text-destructive-strong">
+                  {emailError}
+                </p>
+              )}
             </form>
           )}
 

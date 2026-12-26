@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import {
   ArrowRight,
   BookOpenCheck,
+  ClipboardList,
   Eye,
   Gift,
   HeartHandshake,
@@ -15,6 +16,27 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ProgramDisclaimer } from "@/components/restaurants/ProgramDisclaimer";
 import { LaunchRollout } from "@/components/restaurants/LaunchRollout";
+
+const OPTIONS = [
+  {
+    icon: ClipboardList,
+    title: "Free directory listing",
+    price: "Free, now and later",
+    body: "A public profile that describes how your restaurant handles allergy requests, in your own words.",
+    you: "You fill in a survey of about 5–7 minutes. We publish it only with your permission.",
+    action: { label: "Add your restaurant", to: "/restaurants/participate" },
+    more: { label: "How listing works", to: "/restaurants#how-it-works" },
+  },
+  {
+    icon: BookOpenCheck,
+    title: "MenuBuilder",
+    price: "Free setup and first 60 days, then $19/month per location for the first year, only if you opt in",
+    body: "An interactive menu where guests pick their allergens and see what each dish contains. We build it from your PDF or menu link.",
+    you: "Your kitchen supplies and confirms all the allergen information. No credit card needed to start.",
+    action: { label: "See MenuBuilder", to: "/menu-builder" },
+    more: { label: "Pricing", to: "/menu-builder/pricing" },
+  },
+];
 
 const BENEFITS = [
   {
@@ -67,30 +89,59 @@ const ProgramLanding = () => (
     <SEOHead {...ROUTE_SEO["/restaurants"]} />
     <PageHeader
       eyebrow="For restaurants"
-      title="Restaurant Allergy Transparency Program"
-      intro="Help food allergy families make informed dining decisions while showcasing your restaurant's commitment to serving guests with food allergies."
+      title="Options for restaurants"
+      intro="Two ways to tell families with food allergies what you serve and how you prepare it. Choose either, or both. They are separate."
       breadcrumbs={[{ label: "Restaurants" }]}
-      actions={
-        <div className="flex flex-col gap-3 sm:flex-row">
-          <Button asChild size="lg">
-            <Link to="/restaurants/participate">Participate</Link>
-          </Button>
-          <Button asChild size="lg" variant="outline">
-            <Link to="#how-it-works">Learn more</Link>
-          </Button>
-        </div>
-      }
     />
 
+    {/* The paid service appears on this page because only restaurants come
+        here. It never appears on a listing or in the directory. */}
     <Section>
       <Container width="default">
+        <ul className="grid gap-5 md:grid-cols-2">
+          {OPTIONS.map((option) => (
+            <li key={option.title} className="flex flex-col rounded-2xl border border-border bg-background p-6 md:p-8">
+              <option.icon className="h-7 w-7 text-primary" aria-hidden="true" />
+              <h2 className="mt-4 font-poppins text-xl font-bold text-foreground md:text-2xl">
+                {option.title}
+              </h2>
+              <p className="mt-1 font-inter font-semibold text-foreground">{option.price}</p>
+              <p className="mt-3 font-inter leading-relaxed text-muted-foreground">{option.body}</p>
+              <p className="mt-3 font-inter leading-relaxed text-muted-foreground">{option.you}</p>
+              <div className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-2 pt-6">
+                <Button asChild size="lg">
+                  <Link to={option.action.to}>{option.action.label}</Link>
+                </Button>
+                <Link
+                  to={option.more.to}
+                  className="inline-flex min-h-11 items-center font-inter font-semibold text-primary underline underline-offset-4"
+                >
+                  {option.more.label}
+                </Link>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-6 max-w-3xl font-inter leading-relaxed text-foreground">
+          <strong>Neither affects the other.</strong> You can be listed without
+          MenuBuilder and use MenuBuilder without a listing. Restaurants that
+          pay for MenuBuilder get no badge, better placement or other
+          difference in the directory.
+        </p>
+      </Container>
+    </Section>
+
+    <Section spacing="sm" className="pt-0 md:pt-0">
+      <Container width="default">
         <div className="max-w-2xl space-y-5 font-inter text-lg leading-relaxed text-foreground">
+          <h2 className="font-poppins text-2xl font-bold text-foreground md:text-3xl">
+            About the free directory
+          </h2>
           <p>
-            AllergyVoices is creating a free public directory of restaurants
-            that voluntarily share information about how they handle food
+            The Restaurant Allergy Transparency Program is a public directory
+            of restaurants that voluntarily share how they handle food
             allergies.
           </p>
-          <p className="font-medium">Participation is completely free.</p>
           <p>
             This is <strong>not</strong> a certification, an inspection, or a
             grade. We do not visit, test, score, or approve restaurants. We
@@ -104,7 +155,7 @@ const ProgramLanding = () => (
     <Section tone="subtle">
       <Container width="default">
         <h2 className="font-poppins text-2xl font-bold text-foreground md:text-3xl">
-          What participating restaurants get
+          What listed restaurants get
         </h2>
         <ul className="mt-8 grid gap-4 md:grid-cols-2">
           {BENEFITS.map((benefit) => (
@@ -134,7 +185,7 @@ const ProgramLanding = () => (
     <Section id="how-it-works">
       <Container width="default">
         <h2 className="font-poppins text-2xl font-bold text-foreground md:text-3xl">
-          How it works
+          How listing works
         </h2>
         <ol className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {HOW_IT_WORKS.map((item) => (
@@ -157,63 +208,6 @@ const ProgramLanding = () => (
       </Container>
     </Section>
 
-    {/* Restaurant-facing only. This never appears on a public listing, and a
-        family browsing the directory never encounters it. */}
-    <Section tone="subtle">
-      <Container width="default">
-        <div className="rounded-2xl border border-border bg-background p-6 md:p-8">
-          <div className="flex flex-col gap-6 md:flex-row md:items-start">
-            <BookOpenCheck
-              className="h-8 w-8 shrink-0 text-secondary"
-              aria-hidden="true"
-            />
-            <div>
-              <h2 className="font-poppins text-xl font-bold text-foreground md:text-2xl">
-                Don't have an allergen menu? We can help you build one.
-              </h2>
-              <p className="mt-3 max-w-2xl font-inter leading-relaxed text-muted-foreground">
-                An allergen menu lists which of your dishes contain which
-                allergens, so families can check before they arrive and your
-                staff have something to point to. With
-                MenuBuilder, setup and the first 60 days are free, then $19 a
-                month per location for your first year if you choose to
-                continue.{" "}
-                <Link
-                  to="/menu-builder"
-                  className="font-semibold text-primary underline underline-offset-4"
-                >
-                  See how MenuBuilder works
-                </Link>
-              </p>
-              <p className="mt-3 max-w-2xl font-inter text-sm leading-relaxed text-muted-foreground">
-                <strong className="font-semibold text-foreground">
-                  This never affects your listing.
-                </strong>{" "}
-                Taking part in the directory is free and always will be.
-                Restaurants we've helped are listed exactly the same way as
-                everyone else — no badge, no better placement, no difference at
-                all.
-              </p>
-              {/* The menu application is a separate site served under /menus/,
-                  outside this SPA, so this is a plain link rather than a Route. */}
-              <p className="mt-4 font-inter text-sm leading-relaxed text-muted-foreground">
-                <a
-                  href="/menus/"
-                  className="inline-flex items-center gap-1.5 font-semibold text-primary underline-offset-4 hover:underline"
-                >
-                  See a demonstration allergen menu
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </a>{" "}
-                — two fictional restaurants showing how a guest filters a menu by
-                the allergens they avoid, using information the restaurant
-                provides and confirms.
-              </p>
-            </div>
-          </div>
-        </div>
-      </Container>
-    </Section>
-
     <LaunchRollout />
 
     <Section tone="primary-soft">
@@ -221,7 +215,7 @@ const ProgramLanding = () => (
         <div className="space-y-6 text-center">
           <Eye className="mx-auto h-8 w-8 text-primary" aria-hidden="true" />
           <h2 className="font-poppins text-2xl font-bold text-foreground md:text-3xl">
-            Ready to share what you do?
+            Ready to add your restaurant?
           </h2>
           <p className="font-inter leading-relaxed text-muted-foreground">
             The survey takes about 5–7 minutes. Participation and your public

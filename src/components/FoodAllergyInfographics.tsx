@@ -196,9 +196,9 @@ const FoodAllergyInfographics = () => {
           <CardContent className="flex h-full flex-col p-4">
             <div className="flex items-center gap-2">
               <TrendingUp className="h-4 w-4 text-primary" aria-hidden="true" />
-              <h3 className="font-poppins text-sm font-semibold text-foreground">
+              <h2 className="font-poppins text-sm font-semibold text-foreground">
                 Childhood food allergy rose over this period
-              </h3>
+              </h2>
             </div>
 
             <div className="mt-4 flex flex-1 items-end gap-4">

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
+import { EMAIL_RE } from "@/lib/email";
 import { ChevronLeft, ChevronRight, Loader2, Save } from "lucide-react";
 import SEOHead from "@/components/SEOHead";
 import { Container, PageHeader, PageLayout, Section } from "@/components/layout";
@@ -132,7 +133,6 @@ function loadDraft(): { draft: DraftState; restored: boolean } {
   }
 }
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /**
  * Move focus to a field named in the error summary. Choice questions have no

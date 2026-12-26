@@ -170,7 +170,7 @@ export function SurveyInvitation({ className }: { className?: string }) {
                   variant="ghost"
                   className="font-poppins text-white hover:bg-white/10 hover:text-white"
                 >
-                  <Link to="/restaurants">How the program works</Link>
+                  <Link to="/restaurants#how-it-works">How the program works</Link>
                 </Button>
               </div>
 

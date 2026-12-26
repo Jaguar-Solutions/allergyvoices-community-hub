@@ -1,5 +1,5 @@
 /**
- * Where the restaurant directory is being enrolled first.
+ * Where the restaurant directory starts.
  *
  * AllergyVoices is nationwide in scope; the directory pilot simply starts
  * somewhere, because a directory with three restaurants spread across the
@@ -70,12 +70,12 @@ export const ROLLOUT: RolloutPhase[] = [
   {
     label: "Phase 1",
     title: `${LAUNCH_REGION.bareName} region`,
-    body: `${LAUNCH_CITIES_PHRASE}. We're enrolling restaurants here first so the directory is genuinely useful to families in one place before it spreads thin across many.`,
+    body: `${LAUNCH_CITIES_PHRASE}. We're starting here so the directory is genuinely useful to families in one place before it spreads thin across many.`,
   },
   {
     label: "Phase 2",
     title: "Selected cities",
-    body: "Launched with local AllergyVoices ambassadors, allergy families, community partners and direct restaurant outreach — the same way the first region is being built.",
+    body: "Launched with local AllergyVoices ambassadors, allergy families, community partners and direct restaurant outreach.",
   },
   {
     label: "Nationwide",

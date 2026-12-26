@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
+import { EMAIL_RE } from "@/lib/email";
 import { submitCityRequest, type CityRequestKind } from "@/program/city-request";
 import { US_STATES } from "@/program/us-states";
 import {
@@ -34,8 +35,6 @@ const OPTIONS: { value: CityRequestKind; label: string; help: string }[] = [
     help: "Tell us where you'd like the directory next. We prioritize by demand.",
   },
 ];
-
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /**
  * The "help bring AllergyVoices to your city" form.

@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { MapPin, Search, SlidersHorizontal, Store } from "lucide-react";
+import { Leaf, MapPin, Search, SlidersHorizontal, Store, Utensils } from "lucide-react";
 import SEOHead from "@/components/SEOHead";
 import { ROUTE_SEO } from "@/config/seo";
 import { Container, PageHeader, PageLayout, Section } from "@/components/layout";
@@ -91,7 +91,7 @@ const RestaurantDirectory = () => {
         }
         intro={
           preLaunch
-            ? `We're preparing to begin restaurant outreach in ${LAUNCH_CITIES_PHRASE}. Restaurant profiles will appear here as participating restaurants complete the survey and approve their listings.`
+            ? `No restaurants are listed yet. We're starting in ${LAUNCH_CITIES_PHRASE}. Profiles will appear here as restaurants complete the survey and approve their listings.`
             : "Every restaurant here took part voluntarily and filled this out themselves. We publish what they told us, with the date they last confirmed it."
         }
         breadcrumbs={[
@@ -99,9 +99,12 @@ const RestaurantDirectory = () => {
           { label: "Directory" },
         ]}
         actions={
-          <Button asChild variant="outline">
-            <Link to="/restaurants">Share your restaurant's practices</Link>
-          </Button>
+          // Before the first listing, what helps families comes first.
+          preLaunch ? undefined : (
+            <Button asChild variant="outline">
+              <Link to="/restaurants">Share your restaurant's practices</Link>
+            </Button>
+          )
         }
       />
 
@@ -264,14 +267,34 @@ const RestaurantDirectory = () => {
   );
 };
 
+const FAMILY_LINKS = [
+  {
+    to: "/dining",
+    title: "Dining out guide",
+    body: "What to say, what to ask, and signs to eat somewhere else.",
+    Icon: Utensils,
+  },
+  {
+    to: "/allergens",
+    title: "Allergen guides",
+    body: "Hidden sources and practical tips for each major allergen.",
+    Icon: Leaf,
+  },
+  {
+    to: "/restaurants#help-your-city",
+    title: "Ask us to come to your city",
+    body: "Tell us where you live or recommend a restaurant. We use requests to decide where to go next.",
+    Icon: MapPin,
+  },
+];
+
 /**
  * What a visitor sees when the directory has nothing to show.
  *
  * Two genuinely different situations, and conflating them is why an empty
  * directory reads as broken. A filtered search that found nothing needs a way
- * back; an unlaunched directory needs to explain that it is being built in one
- * region first, and to say plainly that a restaurant in any state can still
- * take part. Neither shows a fabricated listing.
+ * back; an unlaunched directory needs to give a family something useful today,
+ * and only then ask restaurants to take part. Neither shows a fabricated listing.
  */
 function EmptyState({
   hasFilters,
@@ -303,49 +326,43 @@ function EmptyState({
   }
 
   return (
-    <div className="rounded-2xl border border-border bg-background p-8 md:p-10">
-      <div className="mx-auto max-w-2xl text-center">
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/25 bg-primary/5 px-3 py-1 font-inter text-xs font-medium text-primary">
-          <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
-          {LAUNCH_REGION.cities.join(" · ")}
-        </span>
+    <div className="space-y-10">
+      <section aria-labelledby="meanwhile">
+        <h2 id="meanwhile" className="font-poppins text-2xl font-bold text-foreground">
+          What can help you now
+        </h2>
+        <ul className="mt-5 grid gap-4 md:grid-cols-3">
+          {FAMILY_LINKS.map(({ to, title, body, Icon }) => (
+            <li key={to}>
+              <Link
+                to={to}
+                className="group block h-full rounded-2xl border border-border bg-card p-6 transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <Icon className="h-6 w-6 text-primary" aria-hidden="true" />
+                <h3 className="mt-3 font-poppins text-lg font-semibold text-foreground group-hover:text-primary">
+                  {title}
+                </h3>
+                <p className="mt-1.5 font-inter text-sm leading-relaxed text-muted-foreground">{body}</p>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
 
-        {/* No heading here: the page header already says "launching soon",
-            and saying it twice on one screen reads as a rendering fault. This
-            card carries the actions. */}
-        <p className="mt-4 font-inter leading-relaxed text-muted-foreground">
-          {NATIONWIDE_NOTE}
+      <section aria-labelledby="take-part" className="rounded-2xl border border-border bg-background-subtle p-6 md:p-8">
+        <h2 id="take-part" className="font-poppins text-xl font-bold text-foreground">
+          Run a restaurant, or know a good one?
+        </h2>
+        <p className="mt-2 max-w-2xl font-inter leading-relaxed text-muted-foreground">
+          {NATIONWIDE_NOTE} A listing is free.
         </p>
-
-        <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
-          <Button asChild>
+        <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+          <InviteRestaurantButton label="Copy an invitation to send" />
+          <Button asChild variant="outline">
             <Link to="/restaurants/participate">Participate as a restaurant</Link>
           </Button>
-          <InviteRestaurantButton label="Recommend a restaurant" />
-          <Button asChild variant="outline">
-            <Link to="/restaurants#help-your-city">
-              Join the {LAUNCH_REGION.bareName} launch
-            </Link>
-          </Button>
         </div>
-      </div>
-
-      <div className="mx-auto mt-8 max-w-2xl border-t border-border pt-6">
-        <h3 className="font-poppins text-sm font-semibold text-foreground">
-          Other cities coming soon
-        </h3>
-        <p className="mt-1.5 font-inter text-sm leading-relaxed text-muted-foreground">
-          Additional cities launch with local ambassadors, allergy families and
-          community partners. Want to help bring AllergyVoices to yours?{" "}
-          <Link
-            to="/restaurants#help-your-city"
-            className="text-primary underline-offset-2 hover:underline"
-          >
-            Request your city
-          </Link>
-          .
-        </p>
-      </div>
+      </section>
     </div>
   );
 }
