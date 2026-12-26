@@ -5,7 +5,9 @@
  * Name, city and state are public, so they prove nothing about who is
  * writing. A repeat submission may only change a listing that has never been
  * published, and only when it carries the contact email already on file.
- * Anything else is kept as a proposal for an admin.
+ * Anything else is kept as a proposal for an admin, in an event. It must not
+ * become a row in restaurant_submissions: publishing, editing, the CSV export
+ * and the improvement report all use the newest row there.
  */
 
 import { type RateLimitResult, tooManyRequests } from "../_shared/rate-limit.ts";
@@ -23,6 +25,10 @@ const json = (body: unknown, status = 200) =>
     status,
     headers: { "Content-Type": "application/json", ...corsHeaders },
   });
+
+/** Keep in step with SURVEY_SCHEMA_VERSION in src/program/survey.ts. Edge
+ *  functions can't import from src/; a test asserts the two stay equal. */
+export const SCHEMA_VERSION = 2;
 
 const PUBLISH_CONSENT = ["yes", "yes_contact_first", "no"] as const;
 export type PublishConsent = (typeof PUBLISH_CONSENT)[number];
@@ -44,6 +50,7 @@ export interface ListingDetails {
 export interface Listing extends Omit<ListingDetails, "wants_website_badge"> {
   id: string;
   status: string;
+  listing_source: string;
   published_at: string | null;
   published_submission_id: string | null;
   created_at: string;
@@ -60,6 +67,7 @@ export interface NewSubmission {
   restaurant_id: string;
   version: number;
   answers: Record<string, unknown>;
+  schema_version: number;
   client_submission_id: string | null;
 }
 
@@ -71,7 +79,7 @@ export interface NewEvent {
 
 /** Every method throws when the database refuses. */
 export interface Store {
-  /** Id of the submission already stored under this client id. */
+  /** Submission id already stored or held under this client id. */
   findReplay(clientSubmissionId: string): Promise<string | null>;
   /** Listings that may match; the caller compares exactly. */
   findListings(name: string, city: string, state: string): Promise<Listing[]>;
@@ -218,7 +226,7 @@ export const createHandler = (deps: HandlerDeps) => async (req: Request): Promis
     website: normalizeWebsite(r.website),
     phone: optionalStr(r.phone, 32),
     cuisine: Array.isArray(r.cuisine)
-      ? r.cuisine.filter((x): x is string => typeof x === "string").slice(0, 10)
+      ? r.cuisine.map((x) => str(x, 60)).filter((x): x is string => x !== null).slice(0, 10)
       : [],
     publish_consent: publishConsent,
     wants_website_badge: answers.wants_website_badge === "yes",
@@ -231,7 +239,7 @@ export const createHandler = (deps: HandlerDeps) => async (req: Request): Promis
   const clientSubmissionId =
     typeof payload.clientSubmissionId === "string" &&
     UUID_RE.test(payload.clientSubmissionId)
-      ? payload.clientSubmissionId
+      ? payload.clientSubmissionId.toLowerCase()
       : null;
 
   try {
@@ -259,16 +267,28 @@ export const createHandler = (deps: HandlerDeps) => async (req: Request): Promis
     const existing = pickListing(await store.findListings(name, city, details.state), name, city);
 
     let restaurantId: string;
+    let version = 1;
     let held = false;
     let contactMatches = false;
+    let unfinished = false;
 
     if (existing) {
       restaurantId = existing.id;
-      contactMatches = sameText(await store.primaryEmail(restaurantId), managerEmail);
+      const storedEmail = await store.primaryEmail(restaurantId);
+      contactMatches = sameText(storedEmail, managerEmail);
+      version = await store.nextVersion(restaurantId);
+      // Left behind when a first attempt failed before its contact was saved.
+      // It has no answers, no contact and no admin work, so completing it
+      // gives a stranger nothing that submitting first would not have.
+      unfinished =
+        storedEmail === null &&
+        version === 1 &&
+        existing.status === "submitted" &&
+        existing.listing_source === "self_submitted";
       const { name: _name, city: _city, state: _state, ...changes } = details;
       held =
         everPublished(existing) ||
-        !contactMatches ||
+        !(contactMatches || unfinished) ||
         !(await store.updateUnpublished(restaurantId, { ...changes, status: "submitted" }));
     } else {
       restaurantId = await store.createListing({
@@ -278,47 +298,50 @@ export const createHandler = (deps: HandlerDeps) => async (req: Request): Promis
       });
     }
 
-    if (!held) await store.saveContact(restaurantId, contact);
-
-    const version = await store.nextVersion(restaurantId);
-    const submission: NewSubmission = {
-      id: submissionId,
-      restaurant_id: restaurantId,
-      version,
-      answers,
-      client_submission_id: clientSubmissionId,
-    };
-
     let adminEmail;
     if (held) {
       const withdrawsConsent = consentValue === "no";
-      // First, and allowed to fail the request: this event is what marks the
-      // version as unverified, so the version must never exist without it.
       // Contact details are fine here: only admins can read this table, which
       // is stricter than restaurant_contacts.
       await store.addEvent(restaurantId, {
         event_type: "resubmission_held",
         note:
           (withdrawsConsent ? "ACTION NEEDED: this asks for the restaurant NOT to be published. " : "") +
-          `Changes NOT applied, pending review. Answers saved as v${version}; publishing the latest version would publish them. ` +
-          `Sent by ${managerEmail} (${contactMatches ? "matches" : "does not match"} the contact on file).`,
-        payload: { submission_id: submissionId, version, proposed: details, contact },
+          "Changes and answers NOT applied, pending review. " +
+          `Sent by ${managerEmail} (${contactMatches ? "matches" : "does not match"} the contact on file). ` +
+          `Submission id ${submissionId}.`,
+        payload: {
+          submission_id: submissionId,
+          client_submission_id: clientSubmissionId,
+          proposed: details,
+          contact,
+          answers,
+          schema_version: SCHEMA_VERSION,
+        },
       });
-      await store.addSubmission(submission);
       adminEmail = heldEmail({
-        listing: existing!, proposed: details, contact, contactMatches, withdrawsConsent, version,
+        listing: existing!, proposed: details, contact, contactMatches, withdrawsConsent, submissionId,
       });
     } else {
-      await store.addSubmission(submission);
+      await store.saveContact(restaurantId, contact);
+      await store.addSubmission({
+        id: submissionId,
+        restaurant_id: restaurantId,
+        version,
+        answers,
+        schema_version: SCHEMA_VERSION,
+        client_submission_id: clientSubmissionId,
+      });
+      const isResubmission = Boolean(existing) && !unfinished;
       try {
         await store.addEvent(restaurantId, {
-          event_type: existing ? "resubmitted" : "submitted",
+          event_type: isResubmission ? "resubmitted" : "submitted",
           payload: { version, publish_consent: publishConsent },
         });
       } catch (error) {
         console.error("event insert failed", error); // The survey itself is safe.
       }
-      adminEmail = appliedEmail(details, Boolean(existing));
+      adminEmail = appliedEmail(details, isResubmission);
     }
 
     // --- notifications ----------------------------------------------------

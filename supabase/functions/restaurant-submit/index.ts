@@ -48,7 +48,7 @@ async function sendEmail(to: string, subject: string, html: string) {
 
 const LISTING_COLUMNS =
   "id, name, address_line1, address_line2, city, state, postal_code, website, phone, cuisine, " +
-  "status, publish_consent, published_at, published_submission_id, created_at";
+  "status, listing_source, publish_consent, published_at, published_submission_id, created_at";
 
 function createStore(): Store {
   const supabase = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {
@@ -63,7 +63,16 @@ function createStore(): Store {
         .eq("client_submission_id", clientSubmissionId)
         .maybeSingle();
       if (error) throw error;
-      return data?.id ?? null;
+      if (data) return data.id;
+
+      const { data: held, error: heldError } = await supabase
+        .from("restaurant_events")
+        .select("payload")
+        .eq("event_type", "resubmission_held")
+        .eq("payload->>client_submission_id", clientSubmissionId)
+        .limit(1);
+      if (heldError) throw heldError;
+      return held[0]?.payload.submission_id ?? null;
     },
 
     async findListings(name, city, state) {
@@ -148,10 +157,6 @@ function createStore(): Store {
     async addSubmission(submission) {
       const { error } = await supabase.from("restaurant_submissions").insert({
         ...submission,
-        // Keep in step with SURVEY_SCHEMA_VERSION in src/program/survey.ts. Edge
-        // functions can't import from src/, so this is a deliberate duplicate —
-        // there is a test asserting the two stay equal.
-        schema_version: 2,
         source: "web_form",
       });
       if (error) throw error;

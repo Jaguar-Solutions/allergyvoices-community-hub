@@ -12,6 +12,7 @@ const stored: Listing = {
   id: "listing-1", name: "Corner Cafe", city: "Cary", state: "NC", status: "submitted",
   published_at: null, published_submission_id: null, publish_consent: "yes",
   address_line1: "1 Main St", address_line2: null, postal_code: "27511",
+  listing_source: "self_submitted",
   website: "https://corner.example", phone: "555-0100", cuisine: ["American"],
   created_at: "2026-01-01T00:00:00Z",
 };
@@ -37,6 +38,7 @@ function setup(options: {
   updateLands?: boolean;
   limit?: { allowed: boolean; retryAfter: number };
   admin?: string;
+  version?: number;
 } = {}) {
   const store = {
     findReplay: vi.fn(async () => options.replayed ?? null),
@@ -45,7 +47,7 @@ function setup(options: {
     updateUnpublished: vi.fn(async () => options.updateLands ?? true),
     createListing: vi.fn(async () => "listing-new"),
     saveContact: vi.fn(async () => {}),
-    nextVersion: vi.fn(async () => 2),
+    nextVersion: vi.fn(async () => options.version ?? 2),
     addSubmission: vi.fn(async () => {}),
     addEvent: vi.fn(async () => {}),
   } satisfies Store;
@@ -64,7 +66,10 @@ function setup(options: {
   return { store, sendEmail, limit, submit, mailTo };
 }
 
+/** The admin screens treat the newest version as the restaurant's answers, so
+ *  held answers must never become one. */
 function expectUntouched(store: ReturnType<typeof setup>["store"]) {
+  expect(store.addSubmission).not.toHaveBeenCalled();
   expect(store.updateUnpublished).not.toHaveBeenCalled();
   expect(store.saveContact).not.toHaveBeenCalled();
   expect(store.createListing).not.toHaveBeenCalled();
@@ -125,6 +130,7 @@ describe("a resubmission from the contact on file, never published", () => {
     const { store, submit } = setup({ listings: [stored], updateLands: false });
     await submit(payload({ contact: { manager_email: "owner@corner.example" } }));
     expect(store.saveContact).not.toHaveBeenCalled();
+    expect(store.addSubmission).not.toHaveBeenCalled();
     expect(store.addEvent).toHaveBeenCalledWith("listing-1", expect.objectContaining({ event_type: "resubmission_held" }));
   });
 });
@@ -135,24 +141,26 @@ describe("any other resubmission", () => {
     ["no contact on file", {}, null, "mallory@example.com"],
     ["a published listing", published, "owner@corner.example", "owner@corner.example"],
     ["a hidden, once published listing", { ...published, status: "hidden" }, "owner@corner.example", "owner@corner.example"],
-  ])("with %s changes nothing but keeps the answers", async (_name, state, email, submitted) => {
+  ])("with %s changes nothing but keeps the answers in the event", async (_name, state, email, submitted) => {
     const { store, submit, mailTo } = setup({ listings: [{ ...stored, ...state }], email });
-    await submit(payload({ contact: { manager_email: submitted } }));
+    await submit(payload({ contact: { manager_email: submitted }, clientSubmissionId: CLIENT_ID }));
     expectUntouched(store);
-    expect(store.addSubmission).toHaveBeenCalledWith(expect.objectContaining({
-      restaurant_id: "listing-1", version: 2, answers: { publish_consent: "yes" },
-    }));
+    expect(store.addEvent).toHaveBeenCalledTimes(1);
     expect(store.addEvent).toHaveBeenCalledWith("listing-1", expect.objectContaining({
       event_type: "resubmission_held",
       note: expect.stringContaining("NOT applied"),
-      payload: expect.objectContaining({ submission_id: "receipt-1", version: 2 }),
+      payload: expect.objectContaining({
+        submission_id: "receipt-1", client_submission_id: CLIENT_ID,
+        answers: { publish_consent: "yes" }, schema_version: 2,
+      }),
     }));
     const [, subject, html] = mailTo("team@example.com")!;
     expect(subject).toContain("NOT applied");
-    for (const text of ["99 Other Rd", "1 Main St", "555-6666", submitted, "Mallory"]) expect(html).toContain(text);
+    for (const text of ["99 Other Rd", "1 Main St", "555-6666", submitted, "Mallory", "receipt-1"]) expect(html).toContain(text);
   });
-  it("flags withdrawn consent prominently without applying it", async () => {
-    const { store, submit, mailTo } = setup({ listings: [{ ...stored, ...published }] });
+  it.each([["published", published], ["never published", {}]])(
+    "flags withdrawn consent prominently without applying it (%s)", async (_name, state) => {
+    const { store, submit, mailTo } = setup({ listings: [{ ...stored, ...state }] });
     await submit(payload({ answers: { publish_consent: "no" } }));
     expectUntouched(store);
     expect(mailTo("team@example.com")![1]).toMatch(/^ACTION NEEDED: asks not to be published/);
@@ -173,11 +181,32 @@ describe("any other resubmission", () => {
     expectUntouched(store);
     expect(store.addEvent).toHaveBeenCalledWith("listing-live", expect.anything());
   });
-  it("records the proposal before anything else, so a failure cannot hide it", async () => {
+  it("reports a failure instead of losing the proposal", async () => {
     const { store, submit } = setup({ listings: [{ ...stored, ...published }] });
     store.addEvent.mockRejectedValueOnce(new Error("down"));
     expect((await submit()).status).toBe(500);
-    expect(store.addSubmission).not.toHaveBeenCalled();
+  });
+});
+
+describe("a retry after the first attempt failed before the contact was saved", () => {
+  const retry = payload({ contact: { manager_email: "first@example.com" } });
+  it("completes the listing", async () => {
+    const { store, submit, mailTo } = setup({ listings: [stored], email: null, version: 1 });
+    await submit(retry);
+    expect(store.saveContact).toHaveBeenCalledWith("listing-1", expect.objectContaining({ manager_email: "first@example.com" }));
+    expect(store.addSubmission).toHaveBeenCalledWith(expect.objectContaining({ version: 1 }));
+    expect(store.addEvent).toHaveBeenCalledWith("listing-1", expect.objectContaining({ event_type: "submitted" }));
+    expect(mailTo("team@example.com")![1]).toBe("New restaurant submission: Corner Cafe");
+  });
+  it.each<[string, Partial<Listing>, number]>([
+    ["answers are stored", {}, 2],
+    ["an admin entered it", { listing_source: "admin_entered" }, 1],
+    ["an admin has worked on it", { status: "in_review" }, 1],
+    ["it was published", published, 1],
+  ])("is held when %s", async (_name, state, version) => {
+    const { store, submit } = setup({ listings: [{ ...stored, ...state }], email: null, version });
+    await submit(retry);
+    expectUntouched(store);
   });
 });
 
@@ -210,13 +239,18 @@ describe("offline replay", () => {
     expect(sendEmail).not.toHaveBeenCalled();
   });
   it("keeps the client id with the submission", async () => {
-    const { store, submit } = setup({ listings: [stored] });
+    const { store, submit } = setup();
     await submit(payload({ clientSubmissionId: CLIENT_ID }));
     expect(store.addSubmission).toHaveBeenCalledWith(expect.objectContaining({ client_submission_id: CLIENT_ID }));
   });
 });
 
 describe("abuse", () => {
+  it("drops overlong cuisine entries", async () => {
+    const { store, submit } = setup();
+    await submit(payload({ restaurant: { cuisine: ["Thai", "x".repeat(61), " ", 4] } }));
+    expect(store.createListing).toHaveBeenCalledWith(expect.objectContaining({ cuisine: ["Thai"] }));
+  });
   it("answers 429 over the limit without storing or mailing", async () => {
     const { store, submit, sendEmail } = setup({ limit: { allowed: false, retryAfter: 120 } });
     const reply = await submit();

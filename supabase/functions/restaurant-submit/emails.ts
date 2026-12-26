@@ -60,7 +60,7 @@ export interface HeldProposal {
   contactMatches: boolean;
   /** They answered the consent question with "no". */
   withdrawsConsent: boolean;
-  version: number;
+  submissionId: string;
 }
 
 /** Tells the team what was asked for and that none of it has happened. */
@@ -81,7 +81,8 @@ export function heldEmail(held: HeldProposal): Email {
     html: `${
       held.withdrawsConsent
         ? `<p><strong>This submission asks for the restaurant NOT to be published. The listing has not been
-       changed. Please confirm with the restaurant and hide the listing promptly if they agree.</strong></p>`
+       changed. Please confirm with the restaurant promptly. If they agree, hide the listing if it is
+       published, then set its consent to No.</strong></p>`
         : ""
     }
       <p><strong>Nothing below has been applied.</strong> Someone sent the public form again for
@@ -96,9 +97,9 @@ export function heldEmail(held: HeldProposal): Email {
           ? "This email address matches the contact on file, but anyone can type it."
           : "<strong>This email address does NOT match the contact on file.</strong>"
       }</p>
-      <p>Before applying anything, check with the contact already on file. The survey answers are saved as
-      version ${held.version}. That is now the latest version, so <strong>publishing or republishing this
-      listing would publish these answers</strong>. Listing details must be edited by hand.</p>
-      <p>Listing id: ${listing.id}</p>`,
+      <p>Before applying anything, check with the contact already on file. If the change is
+      not theirs, there is nothing to undo. If it is, see "Repeat submissions held for review" in
+      docs/RESTAURANT_PROGRAM.md for how to apply the details and the survey answers.</p>
+      <p>Listing id: ${listing.id}<br />Submission id: ${held.submissionId}</p>`,
   };
 }
