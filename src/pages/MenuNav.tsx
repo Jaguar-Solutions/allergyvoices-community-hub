@@ -1,8 +1,19 @@
+import type { ReactNode } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { Container } from "@/components/layout";
+import { track, type DemoPlacement } from "@/lib/analytics";
 import logoImage from "@/assets/allergy-voices-logo.png";
 
-export const DEMO_URL = "https://allergyvoices.com/menus/r/hearth-and-table";
+const DEMO_URL = "https://allergyvoices.com/menus/r/hearth-and-table";
+
+/** The fictional demo restaurant, in the separate menu app. */
+export function DemoLink({ placement, className, children }: {
+  placement: DemoPlacement;
+  className?: string;
+  children: ReactNode;
+}) {
+  return <a href={DEMO_URL} className={className} onClick={() => track("mb_demo_open", { placement })}>{children}</a>;
+}
 
 const linkClass = "inline-flex min-h-11 items-center underline-offset-4 hover:underline aria-[current=page]:underline";
 
@@ -22,7 +33,7 @@ export function MenuNav() {
           <NavLink end to="/menu-builder" className={`${linkClass} mr-auto tracking-tight sm:text-lg`}>MenuBuilder</NavLink>
           {/* Phones: the rest goes on a second row, in the same order. */}
           <span className="h-0 w-full sm:hidden" aria-hidden="true" />
-          <a href={DEMO_URL} className={`${linkClass} mr-3 sm:mr-0`}>Live demo</a>
+          <DemoLink placement="header" className={`${linkClass} mr-3 sm:mr-0`}>Live demo</DemoLink>
           <NavLink to="/menu-builder/pricing" className={`${linkClass} mr-auto sm:mr-0`}>Pricing</NavLink>
           <NavLink to="/menu-builder/get-started" className="inline-flex min-h-11 items-center rounded-full bg-teal-900 px-4 text-white hover:bg-teal-800 sm:px-5">Get started</NavLink>
         </nav>

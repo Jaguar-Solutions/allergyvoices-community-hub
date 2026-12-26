@@ -4,6 +4,8 @@ import { ArrowRight, CheckCircle2, FileText, ClipboardCheck, QrCode } from "luci
 import { Container, PageLayout } from "@/components/layout";
 import SEOHead from "@/components/SEOHead";
 import { ROUTE_SEO } from "@/config/seo";
+import { track, type FormErrorKind } from "@/lib/analytics";
+import { campaignSource } from "@/lib/campaign";
 import { supabase } from "@/integrations/supabase/client";
 import { MenuNav } from "./MenuNav";
 
@@ -21,9 +23,19 @@ const steps = [
   [QrCode, "Share your menu", "Publish when you’re ready and share the link or QR code with guests."],
 ] as const;
 
+/** Which kind of failure it was, from what supabase-js throws. */
+function errorKind(error: unknown): FormErrorKind {
+  const status = (error as { context?: { status?: number } } | null)?.context?.status;
+  if (status === 429) return "limited";
+  if (status && status < 500) return "rejected";
+  return status ? "server" : "network";
+}
+
 export default function MenuGetStarted() {
-  const [status, setStatus] = useState<"ready" | "sending" | "error" | "sent">("ready");
+  const [status, setStatus] = useState<"ready" | "sending" | "sent" | FormErrorKind>("ready");
   const started = useRef(Date.now());
+  const typing = useRef(false);
+  const failure = useRef<HTMLParagraphElement>(null);
   const confirmation = useRef<HTMLHeadingElement>(null);
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -32,13 +44,20 @@ export default function MenuGetStarted() {
     setStatus("sending");
     try {
       const { data, error } = await supabase.functions.invoke("menu-builder-request", {
-        body: { ...values, elapsedMs: Date.now() - started.current },
+        body: { ...values, elapsedMs: Date.now() - started.current, source: campaignSource() },
       });
-      if (error || !data?.ok) throw new Error();
+      if (error) throw error;
+      // A reply without "ok" is not a confirmation.
+      if (!data?.ok) throw { context: { status: 502 } };
       setStatus("sent");
+      track("mb_form_sent");
       requestAnimationFrame(() => confirmation.current?.focus());
-    } catch {
-      setStatus("error");
+    } catch (error) {
+      const kind = errorKind(error);
+      setStatus(kind);
+      track("mb_form_error", { kind });
+      // The button was disabled while sending, which dropped keyboard focus.
+      requestAnimationFrame(() => failure.current?.focus());
     }
   }
 
@@ -57,7 +76,11 @@ export default function MenuGetStarted() {
             <CheckCircle2 aria-hidden size={40} className="text-teal-700"/>
             <h2 tabIndex={-1} ref={confirmation} className="my-4 font-serif text-3xl font-bold">Request sent</h2>
             <p>We’ll follow up by email. If you have a menu PDF, you can attach it to your reply.</p>
-          </div> : <form onSubmit={submit} className="space-y-4">
+          </div> : <form onSubmit={submit} className="space-y-4" onInput={() => {
+            if (typing.current) return;
+            typing.current = true;
+            track("mb_form_start");
+          }}>
             <h2 className="font-serif text-2xl font-bold">Request free setup</h2>
             <input hidden name="honeypot" autoComplete="off" />
             {fields.map(([name,label,autoComplete,type,required]) =>
@@ -66,7 +89,7 @@ export default function MenuGetStarted() {
                   pattern={type === "email" ? ".+@.+\\..+" : type === "text" ? ".*\\S.*" : undefined} maxLength={name === "menu" ? 500 : name === "email" ? 254 : 120} />
               </label>)}
             <p className="text-sm text-slate-600">We’ll use these details to contact you about setup. You can send a PDF when we reply. <Link to="/policies/privacy" className="underline">Privacy policy</Link></p>
-            {status === "error" && <p role="alert" className="text-sm text-red-800">We couldn’t confirm your request. Please retry or email <a className="underline" href="mailto:info@allergyvoices.com?subject=MenuBuilder%20setup">info@allergyvoices.com</a>.</p>}
+            {status !== "ready" && status !== "sending" && <p ref={failure} tabIndex={-1} role="alert" className="text-sm text-red-800">{status === "limited" ? "We’ve had several requests from your connection. Please wait a few minutes and send it again, or email" : "We couldn’t confirm your request. Please retry or email"} <a className="underline" href="mailto:info@allergyvoices.com?subject=MenuBuilder%20setup">info@allergyvoices.com</a>.</p>}
             <button disabled={status === "sending"} className="flex w-full items-center justify-center gap-2 rounded-full bg-teal-900 px-4 py-3 font-semibold text-white hover:bg-teal-800 disabled:opacity-60">{status === "sending" ? "Sending…" : "Send request"} <ArrowRight aria-hidden size={18}/></button>
           </form>}
         </div>
