@@ -8,12 +8,23 @@
 - [x] Code review: price wording on the older restaurant pages, privacy policy, reply address, subject and error logging corrected; approved.
 - [x] Test emails arrived in the team mailbox (owner, 2026-12-25).
 - [x] Owner approved publishing the pages (2026-12-25).
-- [ ] Later: rate limiting for the public form functions, and committed tests for the handler and the form's failure path.
+- [x] Rate limiting for the public form functions, with tests for the handlers (branch review/phase1-readiness; the migration is not applied and the functions are not deployed, see docs/RELEASE_2026-12-26.md).
 
 ## Public site review · 2026-12-25
 
 - [x] Review the live homepage, directory, recalls, restaurant offer, pricing, signup and Hearth & Table demo. Check multiple selections, dish details, modifications and clearing filters.
 - [x] Add a homepage link to MenuBuilder alongside free participation, label the directory consistently with its launch status and explain pre-visit menu use, kitchen review and opt-in pricing. Local only.
 - [x] Verify 124 unit tests, type checking, lint (8 warnings), content checks, Vite build and Playwright navigation from 320 to 1440 px, including mocked request failure and retry. The sandbox blocked the tsx CLI pipe. Running the sitemap script via node --import tsx skipped remote restaurant data. Regenerate with network access before release.
-- [ ] Separate menu app follow-up: add a demo-only link back to restaurant setup, explain that all dishes remain grouped by status and clarify coverage beyond the nine US filters.
+- [x] Separate menu app follow-up: demo-only link back to restaurant setup, grouping by status explained, coverage beyond the nine US filters clarified (menu app branch review/phase1-integrated; the live demo still has to be uploaded).
 - [x] Commit the reviewed community changes (branch review/phase1-readiness, not pushed).
+
+## Phase 1 readiness · branch review/phase1-readiness · 2026-12-25
+
+- [x] MenuBuilder pages: own header, comparison with a PDF menu, who does what, guest demo with QR code, closing call to action, measurement of the five signup steps.
+- [x] Search: page titles and descriptions in the HTML, one address per page, 292 dead recall addresses out of the sitemap.
+- [x] Paid offer kept off pages families browse. Privacy policy matches what the site does.
+- [x] Repeat survey submissions can no longer overwrite a listing. They are held for review.
+- [ ] Release, in this order: functions and migration (docs/RELEASE_2026-12-26.md), then the website.
+- [ ] Copy newsletter signups to MailerLite, or confirm that it is done by hand.
+- [ ] Turn off "Page changes based on browser history events" in GA4 if page views are counted twice.
+- [ ] Later: load recalls separately from the main bundle, a page per recall, a real 404 status, an admin page for held changes, deploy checks beyond the homepage.
