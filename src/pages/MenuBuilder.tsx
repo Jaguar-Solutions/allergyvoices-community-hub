@@ -231,7 +231,7 @@ export default function MenuBuilder() {
         <Container width="wide" className="py-14">
           <section aria-labelledby="compare">
             <h2 id="compare" className={heading}>PDF or interactive menu?</h2>
-            <p className="mt-3 text-slate-700">Many restaurants use both. Here is what each does well.</p>
+            <p className="mt-3 text-slate-700">You can offer both. Here is how they differ.</p>
             <div aria-hidden="true" className="mt-8 hidden grid-cols-[2fr_3fr_3fr] gap-6 pb-3 text-sm font-bold uppercase tracking-wider text-teal-800 md:grid">
               <span /><span>PDF</span><span>Interactive menu</span>
             </div>

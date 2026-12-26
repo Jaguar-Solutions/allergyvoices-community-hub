@@ -208,7 +208,7 @@ const RestaurantDirectory = () => {
       </Section>
       )}
 
-      <Section spacing="sm" className="pt-0 md:pt-0">
+      <Section spacing="sm" className={preLaunch ? undefined : "pt-0 md:pt-0"}>
         <Container width="wide">
           {isLoading && <DirectorySkeleton />}
 
