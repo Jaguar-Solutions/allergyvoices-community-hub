@@ -75,6 +75,7 @@ admin access" — and RLS returns nothing even if you bypass the UI.
 ### 3. Deploy the edge functions (required to accept submissions)
 
 ```bash
+supabase functions deploy restaurant-interests
 supabase functions deploy restaurant-submit
 supabase functions deploy geocode-address
 ```
@@ -209,6 +210,44 @@ Publishing is blocked — in the UI *and* by a database constraint — for any
 restaurant whose consent is "No". A restaurant that asked to be contacted
 first is publishable, but the admin sees a warning with their email address.
 
+## Repeat submissions held for review
+
+The survey is anonymous, and a listing's name, city and state are public. So a
+repeat submission changes the listing and contact directly only if the listing
+has **never been published** and the contact email equals the one on file.
+Every other repeat submission is held:
+
+- The listing, its status, its consent and its contact stay as they were.
+- The answers are saved as a new version.
+- Activity shows `resubmission_held`, with the sender and the version number.
+- The team gets an email comparing current and proposed details. If the sender
+  asked not to be published, the subject starts with "ACTION NEEDED".
+
+The sender sees the normal thank-you page and email, and is not told.
+
+**The held version is now the latest one.** "Publish", "Republish latest
+version", the response editor, the improvement report and the CSV export all
+use the latest version, so they would use these unverified answers.
+
+**First,** ask the contact already on file whether the change is theirs. An
+email address that matches proves little, because anyone can type it.
+
+**To apply it:**
+
+1. Copy the proposed details from the email into "Edit listing details" and save.
+2. Read the answers, then press "Republish latest version".
+3. If the contact changed, update it in the SQL editor (there is no screen for this):
+   `update public.restaurant_contacts set manager_name = '...', manager_email = '...', position = '...' where restaurant_id = '<listing id>' and is_primary;`
+
+**If they no longer want to be listed:** press "Hide listing" first, then set
+consent to "No". The database refuses "No" on a listing that is still published.
+
+**To reject it,** delete that version, or a later republish will use it:
+`delete from public.restaurant_submissions where restaurant_id = '<listing id>' and version = <held version>;`
+
+The proposal is also stored in `restaurant_events.payload`, in case the email
+is lost. It contains contact details. Only admins can read that table.
+
 ## Admin email
 
 `restaurant-notify` sends on an admin's behalf. Two things keep it safe:
@@ -231,7 +270,8 @@ anon key returns 401, and a genuine admin returns 200.
 
 ```
 Survey form
-  └─> restaurant-submit edge function (validates, spam-checks, dedupes)
+  └─> restaurant-submit edge function (validates, spam-checks, rate limits, dedupes;
+        holds unverified changes to an existing listing for review)
         ├─> restaurants            (no PII)
         ├─> restaurant_contacts    (manager name/email — never public)
         └─> restaurant_submissions (version 1, append-only)
