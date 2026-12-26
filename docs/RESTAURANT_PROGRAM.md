@@ -234,7 +234,7 @@ email address that matches proves little, because anyone can type it.
 
 **To apply it:**
 
-1. Copy the proposed details from the email into "Edit listing details" and save.
+1. Copy the proposed details from the email into "Listing details" and press "Save details".
 2. Read the answers, then press "Republish latest version".
 3. If the contact changed, update it in the SQL editor (there is no screen for this):
    `update public.restaurant_contacts set manager_name = '...', manager_email = '...', position = '...' where restaurant_id = '<listing id>' and is_primary;`
