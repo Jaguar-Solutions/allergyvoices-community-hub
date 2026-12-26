@@ -24,4 +24,13 @@ describe("MenuBuilder setup requests", () => {
   ])("rejects invalid requests %j", fields => {
     expect(formatRequest({ ...lead, ...fields })).toBeNull();
   });
+  it("adds campaign attribution as a line", () => {
+    expect(formatRequest({ ...lead, source: " utm_source=x; utm_campaign=y " })?.text)
+      .toMatch(/\nsource: utm_source=x; utm_campaign=y$/);
+    expect(formatRequest({ ...lead, source: "x".repeat(200) })?.text).toContain("x".repeat(200));
+  });
+  it.each([["a\nb"], ["a\rb"], ["a\u2028b"], ["a\u0000b"], ["x".repeat(201)], [" "], [42], [null], [{}]])(
+    "ignores an unusable source %j instead of refusing", source => {
+      expect(formatRequest({ ...lead, source })).toEqual(formatRequest(lead));
+    });
 });
