@@ -18,6 +18,8 @@
 // deploy rather than degrading — restaurant-report needs it for pdf-lib, this
 // function does not need it at all.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { checkRateLimit, tooManyRequests } from "../_shared/rate-limit.ts";
+import { MAX_LENGTH, tooLongMessage } from "./fields.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -98,16 +100,27 @@ Deno.serve(async (req) => {
     return json({ error: "Please enter a valid email address." }, 400);
   }
 
-  const name = str(payload.name, 120);
-  const city = str(payload.city, 120);
+  // Say so rather than silently dropping something the person typed.
+  const tooLong = tooLongMessage(payload);
+  if (tooLong) return json({ error: tooLong }, 400);
+
+  const name = str(payload.name, MAX_LENGTH.name);
+  const city = str(payload.city, MAX_LENGTH.city);
   const state = str(payload.state, 2);
-  const message = str(payload.message, 2000);
+  const message = str(payload.message, MAX_LENGTH.message);
   const wantsUpdates = payload.wantsUpdates === true;
 
   // A city request with no city is not actionable.
   if (kind === "request_city" && !city) {
     return json({ error: "Please tell us which city." }, 400);
   }
+
+  // After validation, so correcting a typo does not use up attempts.
+  const limit = await checkRateLimit("city-request", req, {
+    env: (key) => Deno.env.get(key),
+    fetch: (input, init) => fetch(input, init),
+  });
+  if (!limit.allowed) return tooManyRequests(limit.retryAfter, corsHeaders);
 
   const supabase = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {
     auth: { persistSession: false },
