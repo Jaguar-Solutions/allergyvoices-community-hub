@@ -46,6 +46,15 @@ city-request form. Confirm CAN-SPAM compliance for the transactional and
 marketing paths, that unsubscribe is present in every marketing email, and how
 MailerLite's own consent records interact with ours.
 
+## Analytics and services the browser contacts
+
+Google Analytics runs on every page, including allergen pages, without a
+consent banner. Google signals and ad personalisation are switched off in
+`index.html`. The browser also contacts Google Fonts, rss2json (homepage) and
+OpenStreetMap (profiles with a map). The policy now says so. Confirm whether
+consent is needed for any audience, and whether page addresses such as
+`/allergens/peanut` count as health information under state law.
+
 ## Processor agreements
 
 Supabase, Resend, MailerLite and Hostinger process data on our behalf. Confirm

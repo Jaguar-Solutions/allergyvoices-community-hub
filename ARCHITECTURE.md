@@ -151,6 +151,22 @@ new content type benefits from being instant-loadable on first paint
 (e.g., a long-tail allergen-recall page). At that point the routing
 refactor is justified.
 
+**Amended 2026-12-25.** Eight main pages (listed in `src/config/seo.ts`) now
+get a static HTML head after the build, for link previews and crawlers without
+JavaScript. `scripts/generate-heads.ts` writes them to `dist/_pages/` and
+`public/.htaccess` serves them at the normal address. The body is still
+rendered in the browser. They are kept under `_pages/` because a real
+`menu-builder/` folder would make Apache add a trailing slash. All other
+routes still get the generic `index.html`, which therefore must not carry a
+canonical link.
+
+**Analytics.** `src/lib/analytics.ts` holds the complete list of events and
+allowed values. The site sends no page views of its own after the first one.
+Whether later in-app pages are counted depends on the GA4 setting "Page
+changes based on browser history events" (Admin, Data streams, Enhanced
+measurement), which cannot be seen from this repo. Adding manual page views
+while that is on would count each page twice.
+
 ## Decision 7 &mdash; Stay on Hostinger shared hosting; deploy `dist/` manually
 
 **Original plan.** Deploy to Vercel (free Hobby tier), keep
