@@ -1,5 +1,6 @@
 import { ExternalLink, TriangleAlert } from "lucide-react";
 import { ALLERGEN_LABELS, type RecallAlert } from "@/content/schemas";
+import { officialSource } from "@/content/recall-source";
 import { ALLERGEN_TINT_BG } from "./allergen-tints";
 import { cn } from "@/lib/utils";
 
@@ -39,6 +40,7 @@ export const CLASS_LABELS: Record<RecallAlert["recall_class"], string> = {
  * stays visually equal: we surface the agency's judgement, we don't add one.
  */
 export function RecallCard({ recall }: { recall: RecallAlert }) {
+  const source = officialSource(recall);
   const isHighestRisk = recall.recall_class === "class-i";
 
   return (
@@ -113,14 +115,15 @@ export function RecallCard({ recall }: { recall: RecallAlert }) {
       <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-4">
         <span className="font-inter text-xs text-muted-foreground">
           {REGION_LABELS[recall.region]}
+          {source.lookUp && <span className="block">Recall no. {source.lookUp}</span>}
         </span>
         <a
-          href={recall.source_url}
+          href={source.url}
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex min-h-[24px] items-center gap-1.5 rounded-sm font-inter text-sm font-medium text-primary transition-colors hover:text-primary-strong hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          Official source
+          {source.label}
           <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
           <span className="sr-only">for {recall.product_name}</span>
         </a>

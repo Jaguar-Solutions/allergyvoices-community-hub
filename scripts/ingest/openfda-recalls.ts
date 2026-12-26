@@ -9,6 +9,8 @@
  *
  * Run: `npx tsx scripts/ingest/openfda-recalls.ts`
  */
+import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import {
   dashIsoFromCompact,
   daysAgo,
@@ -17,6 +19,7 @@ import {
   writeRecall,
 } from "./shared.js";
 import type { RecallDraft } from "./shared.js";
+import { FDA_ENFORCEMENT_REPORTS, fdaRecallNumber } from "../../src/content/recall-source.js";
 
 interface OpenFDARecall {
   recall_number?: string;
@@ -97,15 +100,7 @@ function extractProductName(description: string): string {
   return candidate || "Unknown product";
 }
 
-function buildSourceUrl(recallNumber: string | undefined): string {
-  if (recallNumber) {
-    const encoded = encodeURIComponent(`"${recallNumber}"`);
-    return `https://api.fda.gov/food/enforcement.json?search=recall_number:${encoded}`;
-  }
-  return "https://www.fda.gov/safety/recalls-market-withdrawals-safety-alerts";
-}
-
-function toDraft(r: OpenFDARecall): RecallDraft | null {
+export function toDraft(r: OpenFDARecall): RecallDraft | null {
   const reason = r.reason_for_recall ?? "";
   // Already scoped to the reason field, but a Listeria recall of a cheese
   // would still name a dairy word. The gate is what makes it an allergen
@@ -154,9 +149,10 @@ function toDraft(r: OpenFDARecall): RecallDraft | null {
     recall_date: recallDate,
     region: "us",
     agency: "fda",
-    agency_recall_id: r.recall_number?.trim(),
+    // Not "N/A": the writer would take every such recall for the same one.
+    agency_recall_id: fdaRecallNumber(r.recall_number),
     recall_class: finalClass,
-    source_url: buildSourceUrl(r.recall_number),
+    source_url: FDA_ENFORCEMENT_REPORTS,
     upcs: r.openfda?.upc ?? [],
     body: bodyParts.join("\n\n"),
   };
@@ -245,7 +241,10 @@ async function main() {
   }
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+// Not when a test imports toDraft.
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+}

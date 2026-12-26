@@ -18,7 +18,7 @@ questions_for_allergist:
   - "Will my insurance cover it? What does it cost out of pocket?"
 sources:
   - name: "FDA Approval: Palforzia [Peanut (Arachis hypogaea) Allergen Powder-dnfp]"
-    url: "https://www.fda.gov/news-events/press-announcements/fda-approves-first-drug-treatment-peanut-allergy-children"
+    url: "https://www.fda.gov/vaccines-blood-biologics/allergenics/palforzia"
     agency: "FDA"
     published_date: "2020-01-31"
   - name: "PALISADE Trial: AR101 Oral Immunotherapy for Peanut Allergy (NEJM 2018)"

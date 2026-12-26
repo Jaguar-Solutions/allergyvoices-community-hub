@@ -60,10 +60,10 @@ const NATIONAL_RESOURCES: NationalResource[] = [
     category: "Specialty",
   },
   {
-    name: "Allergy & Asthma Network — Find a camp",
-    url: "https://allergyasthmanetwork.org/news/find-an-allergy-asthma-camp/",
+    name: "Allergy & Asthma Network — Asthma camps",
+    url: "https://allergyasthmanetwork.org/asthma/asthma-camp/",
     description:
-      "Summer camps and programs equipped to handle food allergies and asthma.",
+      "How to look for an asthma camp, and what to ask it about food allergies.",
     category: "Camps",
   },
   {

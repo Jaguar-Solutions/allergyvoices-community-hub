@@ -17,19 +17,19 @@ import type { Resource } from "@/content/schemas";
 
 const EXTERNAL_RESOURCES = [
   {
-    name: "FARE — Back to School",
-    url: "https://www.foodallergy.org/resources/back-school",
-    description: "Practical school-year planning from the leading U.S. food allergy nonprofit.",
+    name: "Kids With Food Allergies — School planning for parents",
+    url: "https://kidswithfoodallergies.org/living-with-food-allergies/planning-for-school/school-planning-resources-for-parents/",
+    description: "504 plans and health care plans, school forms, and to-do lists for the school year.",
   },
   {
-    name: "Kids With Food Allergies — Managing at School",
-    url: "https://kidswithfoodallergies.org/living-with-food-allergies/managing-food-allergies-at-school/",
-    description: "Sample 504 plans, school templates, and parent guides.",
+    name: "Allergy & Asthma Network — Going to school with food allergies",
+    url: "https://allergyasthmanetwork.org/food-allergies/living-with-food-allergies/going-to-school-with-food-allergies/",
+    description: "Working with school staff, and when a child may self-carry epinephrine.",
   },
   {
-    name: "AAAAI — Self-carry of epinephrine",
-    url: "https://www.aaaai.org/conditions-treatments/library/allergy-library/self-carry-of-epinephrine",
-    description: "Clinical guidance on self-carry, helpful for school accommodation conversations.",
+    name: "AAAAI — Anaphylaxis and food allergy school tools",
+    url: "https://www.aaaai.org/tools-for-the-public/school-tools/anaphylaxis-food-allergy",
+    description: "Resources from the American Academy of Allergy, Asthma & Immunology for school staff and clinicians.",
   },
 ];
 

@@ -15,14 +15,14 @@ questions_for_allergist:
   - "How sensitive is my child compared with population thresholds?"
   - "Should we adjust how strictly we treat 'may contain' warnings if U.S. thresholds are adopted?"
 sources:
-  - name: "FDA Food Allergens — Threshold Discussion"
-    url: "https://www.fda.gov/food/food-allergens"
+  - name: "FDA public meeting: Food Allergen Thresholds and Their Potential Applications"
+    url: "https://www.fda.gov/food/workshops-meetings-webinars-food-and-dietary-supplements/virtual-public-meeting-and-listening-session-food-allergen-thresholds-and-their-potential"
     agency: "FDA"
   - name: "EFSA — Scientific opinion on the evaluation of allergenic foods"
     url: "https://www.efsa.europa.eu/en/efsajournal/pub/3894"
     agency: "European Food Safety Authority"
   - name: "FSANZ — VITAL (Voluntary Incidental Trace Allergen Labelling)"
-    url: "https://www.foodstandards.gov.au/consumer/labelling/Pages/Allergen-labelling.aspx"
+    url: "https://www.foodstandards.gov.au/consumer/labelling/allergen-labelling"
     agency: "Food Standards Australia New Zealand"
 tags: [fda, regulatory, labeling, thresholds]
 ---

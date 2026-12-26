@@ -17,14 +17,11 @@ questions_for_allergist:
   - "What does the current parameter say about our specific allergy or co-occurring conditions?"
 sources:
   - name: "AAAAI / ACAAI / JCAAI Joint Task Force Practice Parameters"
-    url: "https://www.aaaai.org/practice-resources/parameters-guidelines"
+    url: "https://www.aaaai.org/allergist-resources/statements-practice-parameters/practice-parameters-guidelines"
     agency: "AAAAI"
   - name: "Food allergy: A practice parameter update (JACI)"
     url: "https://www.jacionline.org/"
     agency: "Journal of Allergy and Clinical Immunology"
-  - name: "ACAAI Position Statement on Food Allergy Treatment"
-    url: "https://acaai.org/position-statements/"
-    agency: "American College of Allergy, Asthma & Immunology"
 tags: [guideline, aaaai, treatment, mental-health]
 ---
 

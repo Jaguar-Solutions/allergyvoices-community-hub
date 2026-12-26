@@ -25,8 +25,8 @@ sources:
     url: "https://publications.aap.org/aapnews/news/13205"
     agency: "American Academy of Pediatrics"
     published_date: "2017-02-01"
-  - name: "FDA Acknowledgement of Qualified Health Claim — Early Peanut Introduction"
-    url: "https://www.fda.gov/food/cfsan-constituent-updates/fda-acknowledges-qualified-health-claim-linking-early-peanut-introduction-and-reduced-risk-developing"
+  - name: "FDA Qualified Health Claims: letter on ground peanuts and reduced risk of peanut allergy"
+    url: "https://www.fda.gov/food/nutrition-food-labeling-and-critical-foods/qualified-health-claims-letters-enforcement-discretion"
     agency: "FDA"
     published_date: "2017-09-07"
 tags: [peanut, prevention, infant, niaid, guideline]
