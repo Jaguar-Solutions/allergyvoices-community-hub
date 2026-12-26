@@ -20,7 +20,7 @@ const fields = [
 const steps = [
   [FileText, "We build your draft", "Share a link now or email us a PDF later."],
   [ClipboardCheck, "Your kitchen reviews it", "Add ingredient and preparation details, then confirm what guests will see."],
-  [QrCode, "Share your menu", "Publish when you’re ready and share the link or QR code with guests."],
+  [QrCode, "Share your menu", "We publish it when you approve. Then share the link or QR code with guests."],
 ] as const;
 
 /** Which kind of failure it was, from what supabase-js throws. */

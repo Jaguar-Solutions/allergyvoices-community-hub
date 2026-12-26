@@ -41,9 +41,9 @@ const DOCS: Doc[] = [
           "**Restaurant survey submissions.** Business details about a restaurant — name, address, phone, website, cuisine — together with its answers about allergy practices. Separately, a private contact name, position and email for the person who filled it in.",
           "**City and ambassador requests.** Your name, email, city and state, and anything you write in the message field.",
           "**MenuBuilder setup requests.** Restaurant name, city and state, your name and email, and a phone number and website or menu link if you give them. If you arrived through one of our own links or adverts, the campaign labels in its address (such as \"utm_source=postcard\") are sent with the request, so we know what brought you. The request reaches our team by email.",
-          "**Visits.** Google Analytics runs on every page. It uses cookies and records the pages you view, including pages about a particular allergen, along with details such as your browser, device and approximate location. On the MenuBuilder pages it also records that someone used the sample menu, opened the demo, or started or sent the setup form. We do not send it what you type or which allergens you choose. We have turned off Google signals and ad personalization, and we do not run adverts on this site.",
+          "**Visits.** Google Analytics runs on every page. It uses cookies and records the pages you view, including pages about a particular allergen, along with details such as your browser, device and approximate location. On the MenuBuilder pages it also records that someone used the sample menu, opened the demo, or started, sent or had a problem sending the setup form. We do not send it what you type or which allergens you choose. We have turned off Google signals and ad personalization, and we do not run adverts on this site.",
           "**On your own device.** An unfinished restaurant survey, and any survey waiting for a connection, is kept in your browser until it is sent or you clear it. Campaign labels are kept until you close the tab.",
-          "**Server logs.** Our host records standard web server logs.",
+          "**Server logs.** Our host records standard web server logs. When you send one of our forms, we turn your network address into a scrambled code to limit repeated submissions. We do not store the address itself with it.",
         ],
       },
       {
@@ -79,7 +79,7 @@ const DOCS: Doc[] = [
       {
         heading: "Correcting or deleting your information",
         body: [
-          "Email **info@allergyvoices.com** and we will correct or delete what we hold. A restaurant can update its own listing at any time using the link on its profile, or ask us to remove it entirely.",
+          "Email **info@allergyvoices.com** and we will correct or delete what we hold. A restaurant can send us changes at any time using the link on its profile, or ask us to remove the listing entirely.",
           "We answer every message. If you have asked us to delete something and have not heard back, please email again — it means we missed it.",
         ],
       },
@@ -161,7 +161,7 @@ const DOCS: Doc[] = [
       {
         heading: "Updating or removing a listing",
         body: [
-          "A restaurant can update its information at any time using the link on its own profile, and the confirmed-on date moves with it. A restaurant can ask us to remove its listing at any time, for any reason, and we will do so.",
+          "A restaurant can send us changes at any time using the link on its own profile. We check a change with the restaurant before families see it, and the confirmed-on date is updated when it is published. A restaurant can ask us to remove its listing at any time, for any reason, and we will do so.",
         ],
       },
       {

@@ -594,8 +594,8 @@ const RestaurantProfile = () => {
                     Is this your restaurant?
                   </h2>
                   <p className="mt-1 font-inter text-sm text-muted-foreground">
-                    Update your information any time — it's free. We'll match
-                    it to this listing.
+                    Send us changes any time. It's free, and we check them with
+                    you before families see them.
                   </p>
                   {/* Carries the identity fields through so the restaurant
                       isn't retyping what we already show on this page — and

@@ -141,7 +141,7 @@ const comparison = [
   {
     topic: "When a recipe changes",
     pdf: "Edit the file, then replace it online and reprint any copies.",
-    menu: "Publish the update. The link and QR code stay the same.",
+    menu: "The menu is updated online. The link and QR code stay the same.",
   },
   {
     topic: "Printing and reading in full",
@@ -156,7 +156,7 @@ const jobs = [
     items: [
       "Set up your dishes, descriptions and prices from your PDF or link",
       "Ask you about anything the menu leaves unclear",
-      "Give you a menu link and a QR code for your tables and website",
+      "Publish it once you approve, and give you a menu link and QR code",
     ],
   },
   {
@@ -165,7 +165,7 @@ const jobs = [
       "Send your menu",
       "Answer our questions about ingredients and preparation",
       "Confirm the allergen information, which always comes from your kitchen",
-      "Publish it, and update it when a recipe changes",
+      "Tell us when a recipe changes, and confirm the update",
     ],
   },
 ];

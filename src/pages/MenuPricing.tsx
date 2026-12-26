@@ -39,7 +39,7 @@ export default function MenuPricing() {
           <div className="self-center p-8 sm:p-10">
             <h2 className="font-serif text-3xl font-bold">What’s included</h2>
             <ul className="mt-5 space-y-4">
-              {["Personal setup from your PDF or menu link", "Interactive filters for multiple allergens", "Preparation changes and cross-contact notes", "A shareable menu link and QR code", "Team access, menu updates and publication history"].map(item =>
+              {["Personal setup from your PDF or menu link", "Interactive filters for multiple allergens", "Preparation changes and cross-contact notes", "A shareable menu link and QR code", "Menu updates when your recipes or prices change"].map(item =>
                 <li key={item} className="flex items-start gap-3"><Check aria-hidden className="shrink-0 rounded-full bg-teal-50 p-1 text-teal-800" />{item}</li>)}
             </ul>
           </div>

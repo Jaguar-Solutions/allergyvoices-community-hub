@@ -79,8 +79,8 @@ const HOW_IT_WORKS = [
   },
   {
     step: "4",
-    title: "Update it any time",
-    body: "Practices change. Use the update link on your own listing whenever something is different, and the date on your profile moves with it.",
+    title: "Send changes any time",
+    body: "Practices change. Use the update link on your listing whenever something is different. We check the change with you before families see it.",
   },
 ];
 
@@ -95,7 +95,7 @@ const ProgramLanding = () => (
     />
 
     {/* The paid service appears on this page because only restaurants come
-        here. It never appears on a listing or in the directory. */}
+        here. It is never part of a listing or the directory's results; elsewhere it is only named in the menu for restaurants. */}
     <Section>
       <Container width="default">
         <ul className="grid gap-5 md:grid-cols-2">

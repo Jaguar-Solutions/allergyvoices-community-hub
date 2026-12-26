@@ -4,11 +4,11 @@ import logoImage from "@/assets/allergy-voices-logo.png";
 import { Container } from "./Container";
 
 const QUICK_LINKS = [
-  { label: "MenuBuilder", href: "/menu-builder" },
   { label: "Latest Findings", href: "/findings" },
   { label: "Recalls & Alerts", href: "/recalls" },
   { label: "Family Resources", href: "/resources" },
   { label: "Allergen Hubs", href: "/allergens" },
+  { label: "For Restaurants", href: "/restaurants" },
 ];
 
 const ABOUT_LINKS = [
