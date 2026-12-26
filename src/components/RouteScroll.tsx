@@ -7,8 +7,16 @@ const WAIT_MS = 10_000;
 /** How long late content above a hash target may still push it around. */
 const SETTLE_MS = 5_000;
 
-/** Calls `onFound` with the element as soon as it is on the page. */
-function whenPresent(find: () => HTMLElement | null, onFound: (el: HTMLElement) => void) {
+/**
+ * Calls `onFound` with the element as soon as it is showing. While a lazy page
+ * loads, React keeps the old one in the document but hidden, so being present
+ * is not enough.
+ */
+function whenShowing(selector: string, onFound: (el: HTMLElement) => void) {
+  const find = () => {
+    const el = document.querySelector<HTMLElement>(selector);
+    return el && el.getClientRects().length > 0 ? el : null;
+  };
   const now = find();
   if (now) {
     onFound(now);
@@ -25,7 +33,7 @@ function whenPresent(find: () => HTMLElement | null, onFound: (el: HTMLElement) 
     observer.disconnect();
     window.clearTimeout(timer);
   };
-  observer.observe(document.body, { childList: true, subtree: true });
+  observer.observe(document.body, { childList: true, subtree: true, attributeFilter: ["style"] });
   return stop;
 }
 
@@ -86,8 +94,8 @@ export function RouteScroll() {
 
     if (move.kind === "top") {
       const origin = document.activeElement;
-      return whenPresent(
-        () => document.querySelector<HTMLElement>("main h1"),
+      return whenShowing(
+        "main h1",
         (heading) => {
           // Not if the visitor has already moved on to something else.
           const active = document.activeElement;
@@ -97,8 +105,8 @@ export function RouteScroll() {
     }
 
     let release = () => {};
-    const stopWaiting = whenPresent(
-      () => document.getElementById(move.id),
+    const stopWaiting = whenShowing(
+      `#${CSS.escape(move.id)}`,
       (target) => {
         release = reveal(target);
       },
