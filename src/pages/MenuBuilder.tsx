@@ -1,13 +1,14 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
-  ArrowRight, Check, ClipboardCheck, ExternalLink, FileText, QrCode,
-  Sprout,
+  ArrowRight, Check, ExternalLink, Sprout,
 } from "lucide-react";
 import SEOHead from "@/components/SEOHead";
 import { ROUTE_SEO } from "@/config/seo";
 import { Container, PageLayout } from "@/components/layout";
-import { MenuNav } from "./MenuNav";
+import demoQr from "@/assets/menu-demo-qr.svg";
+import { track } from "@/lib/analytics";
+import { DemoLink, MenuNav } from "./MenuNav";
 
 function Flatbread() {
   return (
@@ -48,7 +49,8 @@ function StirFry() {
   );
 }
 
-// A small, illustrative subset of the Hearth & Table demonstration menu.
+// A small, illustrative subset of the Hearth & Table demonstration menu. The
+// statuses must match the demo data in the menu app (apps/api/src/seed).
 const dishes = [
   {
     name: "Margherita Flatbread", icon: Flatbread, tint: "bg-orange-100 text-orange-800",
@@ -66,6 +68,13 @@ const dishes = [
 
 function MenuPreview() {
   const [selected, setSelected] = useState(["Wheat"]);
+  const used = useRef(false);
+  const toggle = (name: string) => {
+    if (!used.current) track("mb_preview_used");
+    used.current = true;
+    setSelected((current) => current.includes(name)
+      ? current.filter((item) => item !== name) : [...current, name]);
+  };
   return (
     <section aria-label="Interactive sample menu" className="relative isolate flex justify-center py-3">
       <div aria-hidden="true" className="absolute inset-x-0 top-1/2 -z-10 mx-auto aspect-square w-full max-w-[460px] -translate-y-1/2 rounded-full bg-teal-100/70" />
@@ -83,8 +92,7 @@ function MenuPreview() {
               return (
                 <button key={name} type="button" aria-pressed={active}
                   className="inline-flex min-h-10 items-center gap-1 rounded-full border border-teal-800 px-2 text-sm font-medium hover:bg-teal-50 aria-pressed:bg-teal-900 aria-pressed:text-white"
-                  onClick={() => setSelected((current) => current.includes(name)
-                    ? current.filter((item) => item !== name) : [...current, name])}>
+                  onClick={() => toggle(name)}>
                   {active && <Check size={14} aria-hidden="true" />}{name}
                 </button>
               );
@@ -114,11 +122,56 @@ function MenuPreview() {
   );
 }
 
-const steps = [
-  { icon: FileText, title: "Send your menu", body: "Share your PDF or website link. We’ll set up your dishes and prices so you can start with a draft." },
-  { icon: ClipboardCheck, title: "Review with your kitchen", body: "Check ingredients, flag possible cross-contact and describe changes your kitchen can make. You confirm the details before publishing." },
-  { icon: QrCode, title: "Share one QR code", body: "Put it on tables or link to the menu from your website. When a recipe changes, publish the update without reprinting the code." },
+const comparison = [
+  {
+    topic: "Avoiding more than one allergen",
+    pdf: "Guests read each dish and compare the notes or symbols themselves.",
+    menu: "Guests pick all their allergens at once. Every dish stays on the page, sorted into groups.",
+  },
+  {
+    topic: "What each dish says",
+    pdf: "Whatever your layout has room for.",
+    menu: "Contains, may contain, change available, or not confirmed yet.",
+  },
+  {
+    topic: "How current it is",
+    pdf: "Shows a date if you add one.",
+    menu: "Shows when your restaurant last confirmed it.",
+  },
+  {
+    topic: "When a recipe changes",
+    pdf: "Edit the file, then replace it online and reprint any copies.",
+    menu: "Publish the update. The link and QR code stay the same.",
+  },
+  {
+    topic: "Printing and reading in full",
+    pdf: "Works well. It’s one file to print, hand over or read from start to finish.",
+    menu: "Made for phones. You can keep offering your PDF beside it.",
+  },
 ];
+
+const jobs = [
+  {
+    who: "What we do",
+    items: [
+      "Set up your dishes, descriptions and prices from your PDF or link",
+      "Ask you about anything the menu leaves unclear",
+      "Give you a menu link and a QR code for your tables and website",
+    ],
+  },
+  {
+    who: "What you do",
+    items: [
+      "Send your menu",
+      "Answer our questions about ingredients and preparation",
+      "Confirm the allergen information, which always comes from your kitchen",
+      "Publish it, and update it when a recipe changes",
+    ],
+  },
+];
+
+const heading = "font-serif text-3xl font-bold tracking-tight sm:text-4xl";
+const primaryButton = "inline-flex items-center gap-3 rounded-full bg-teal-800 px-6 py-3 font-semibold text-white hover:bg-teal-950";
 
 export default function MenuBuilder() {
   return (
@@ -136,12 +189,12 @@ export default function MenuBuilder() {
                 Guests can check each dish for multiple allergens before they visit. We build your interactive menu from your PDF or link. Your kitchen supplies and confirms the allergen details.
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
-                <Link to="/menu-builder/get-started" className="inline-flex items-center gap-3 rounded-full bg-teal-800 px-6 py-3 font-semibold text-white hover:bg-teal-950">
+                <Link to="/menu-builder/get-started" className={primaryButton}>
                   Get started free <ArrowRight size={18} aria-hidden="true" />
                 </Link>
-                <a href="https://allergyvoices.com/menus/r/hearth-and-table" className="inline-flex items-center gap-2 rounded-full border border-teal-800 px-6 py-3 font-semibold hover:bg-teal-50">
+                <DemoLink placement="hero" className="inline-flex items-center gap-2 rounded-full border border-teal-800 px-6 py-3 font-semibold hover:bg-teal-50">
                   Try the full demo <ExternalLink size={16} aria-hidden="true" />
-                </a>
+                </DemoLink>
               </div>
               <p className="mt-5 text-sm leading-relaxed">
                 Free setup and 60 days free. No credit card needed.<br />
@@ -151,22 +204,85 @@ export default function MenuBuilder() {
             <MenuPreview />
           </Container>
         </section>
-        <Container width="wide" className="py-16">
-          <h2 className="font-serif text-4xl font-bold tracking-tight">From PDF to table</h2>
-          <ol className="mt-8 grid gap-8 md:grid-cols-3">
-            {steps.map(({ icon: Icon, title, body }, index) => (
-              <li key={title} className="border-t border-teal-800/25 pt-6">
-                <Icon size={30} className="text-teal-700" aria-hidden="true" />
-                <h3 className="mt-4 text-lg font-semibold">{index + 1}. {title}</h3>
-                <p className="mt-2 leading-relaxed text-slate-700">{body}</p>
-              </li>
-            ))}
-          </ol>
-          <p className="mt-12 text-lg">
-            Guests can open the link at home or scan the QR code at the table. No app needed.{" "}
-            <Link to="/menu-builder/get-started" className="font-semibold text-teal-800 underline underline-offset-4">Request free setup</Link>
-          </p>
+
+        <section aria-labelledby="try-demo" className="bg-teal-900 text-white">
+          <Container width="wide" className="flex items-center justify-between gap-12 py-12">
+            <div className="max-w-2xl">
+              <h2 id="try-demo" className={heading}>Try it as a guest</h2>
+              <p className="mt-4 text-lg leading-relaxed">
+                Open the demo and choose <strong>fish</strong> and <strong>wheat</strong>. You’ll see dishes in every group, including one the kitchen can change and one it hasn’t confirmed yet.
+              </p>
+              <p className="mt-3 text-teal-50">Hearth &amp; Table is a fictional restaurant.</p>
+              <DemoLink placement="demo" className="mt-6 inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 font-semibold text-teal-950 hover:bg-teal-50">
+                Open the live demo <ExternalLink size={18} aria-hidden="true" />
+              </DemoLink>
+            </div>
+            {/* Desktop only: on a phone the button above does the same job. */}
+            <figure className="hidden w-56 shrink-0 text-center lg:block">
+              <img src={demoQr} width="176" height="176" alt="QR code that opens the Hearth &amp; Table demo menu" className="mx-auto rounded-xl" />
+              <figcaption className="mt-3 text-sm">
+                Scan to open it on your phone, or go to{" "}
+                <DemoLink placement="demo" className="break-words underline underline-offset-4">allergyvoices.com/<wbr />menus/r/<wbr />hearth-and-table</DemoLink>
+              </figcaption>
+            </figure>
+          </Container>
+        </section>
+
+        <Container width="wide" className="py-14">
+          <section aria-labelledby="compare">
+            <h2 id="compare" className={heading}>PDF or interactive menu?</h2>
+            <p className="mt-3 text-slate-700">Many restaurants use both. Here is what each does well.</p>
+            <div aria-hidden="true" className="mt-8 hidden grid-cols-[2fr_3fr_3fr] gap-6 pb-3 text-sm font-bold uppercase tracking-wider text-teal-800 md:grid">
+              <span /><span>PDF</span><span>Interactive menu</span>
+            </div>
+            <ul className="mt-6 border-b border-teal-800/25 md:mt-0">
+              {comparison.map(({ topic, pdf, menu }) => (
+                <li key={topic} className="grid gap-2 border-t border-teal-800/25 py-4 leading-relaxed md:grid-cols-[2fr_3fr_3fr] md:gap-6">
+                  <h3 className="font-semibold">{topic}</h3>
+                  <p className="text-slate-700"><span className="font-semibold text-teal-800 md:sr-only">PDF: </span>{pdf}</p>
+                  <p><span className="font-semibold text-teal-800 md:sr-only">Interactive menu: </span>{menu}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section aria-labelledby="setup" className="mt-14">
+            <h2 id="setup" className={heading}>How setup works</h2>
+            <p className="mt-3 max-w-2xl text-slate-700">We do the typing. The ingredient questions take some of your kitchen’s time, because only your team knows the answers.</p>
+            <div className="mt-6 grid gap-5 md:grid-cols-2">
+              {jobs.map(({ who, items }) => (
+                <div key={who} className="rounded-2xl border border-teal-900/15 p-6">
+                  <h3 className="text-lg font-semibold">{who}</h3>
+                  <ul className="mt-4 space-y-3">
+                    {items.map((item) => (
+                      <li key={item} className="flex gap-3 leading-relaxed">
+                        <Check size={20} aria-hidden="true" className="mt-0.5 shrink-0 text-teal-700" />{item}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <section aria-labelledby="who" className="mt-14 max-w-3xl">
+            <h2 id="who" className={heading}>Who is behind this</h2>
+            <p className="mt-4 text-lg leading-relaxed">
+              AllergyVoices is a family-led food allergy initiative. It began with one family’s struggle to find places to eat with their child, who has food allergies. We don’t inspect, certify or rate restaurants.{" "}
+              <Link to="/about" className="font-semibold text-teal-800 underline underline-offset-4">About AllergyVoices</Link>
+            </p>
+          </section>
         </Container>
+
+        <section aria-labelledby="start" className="bg-[hsl(42_50%_97%)]">
+          <Container width="wide" className="py-14 text-center">
+            <h2 id="start" className={heading}>Send us your menu</h2>
+            <p className="mx-auto mt-4 max-w-xl text-lg leading-relaxed">Setup and the first 60 days are free, with no credit card. After that it’s $19/month per location for the first year, only if you opt in.</p>
+            <Link to="/menu-builder/get-started" className={`mt-6 ${primaryButton}`}>
+              Get started free <ArrowRight size={18} aria-hidden="true" />
+            </Link>
+          </Container>
+        </section>
       </div>
     </PageLayout>
   );

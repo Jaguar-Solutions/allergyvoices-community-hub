@@ -12,9 +12,18 @@ const questions = [
   ["Does a directory listing cost extra?", "The Allergy Voices restaurant directory is free and separate. You can participate without subscribing to MenuBuilder."],
 ];
 
+// Built from the questions on the page, so the two cannot disagree.
+const faq = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: questions.map(([name, text]) => ({
+    "@type": "Question", name, acceptedAnswer: { "@type": "Answer", text },
+  })),
+};
+
 export default function MenuPricing() {
   return <PageLayout header={<MenuNav />}>
-    <SEOHead {...ROUTE_SEO["/menu-builder/pricing"]} />
+    <SEOHead {...ROUTE_SEO["/menu-builder/pricing"]} structuredData={faq} />
     <section className="bg-[hsl(42_50%_97%)] py-12 text-teal-950 md:py-20">
       <Container>
         <p className="text-center text-xs font-bold uppercase tracking-[.18em] text-teal-800">Founding restaurant offer</p>
