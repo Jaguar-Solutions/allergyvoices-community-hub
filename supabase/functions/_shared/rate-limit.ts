@@ -14,6 +14,8 @@ export const RATE_LIMITS = {
   "city-request": { windowSeconds: 600, perClient: 5, total: 30 },
   // A surveyor's tablet may deliver a day's queue at once.
   "restaurant-submit": { windowSeconds: 3600, perClient: 40, total: 200 },
+  // Follows a survey, so the same allowance.
+  "restaurant-interests": { windowSeconds: 3600, perClient: 40, total: 200 },
 } as const;
 
 export type LimitedForm = keyof typeof RATE_LIMITS;
@@ -30,8 +32,10 @@ export interface RateLimitDeps {
   now?: () => number;
 }
 
-/** Avoid "required", "valid" and "too large": src/program/sync.ts reads those
- *  as a permanent rejection and stops retrying a queued survey. */
+/** Avoid "required", "valid" and "too large": src/program/sync.ts parks a
+ *  queued survey at once when it reads those. With any other wording it
+ *  retries on later flushes, and parks the survey after five failures until
+ *  someone taps "Send now". Parked surveys stay on the device. */
 export const RATE_LIMIT_MESSAGE =
   "We've received several submissions from this connection in a short time. " +
   "Please wait a while and try again, or email info@allergyvoices.com.";
@@ -124,6 +128,7 @@ export async function checkRateLimit(
 
     const row = (await response.json())?.[0];
     if (typeof row?.allowed !== "boolean") throw new Error("unexpected reply");
+    if (row.total_reached) console.error(`rate limit: overall ceiling reached for ${form}`);
     return { allowed: row.allowed, retryAfter: Math.max(0, Number(row.retry_after) || 0) };
   } catch (error) {
     console.error(`rate limit unavailable for ${form}, letting the request through`, error);

@@ -73,6 +73,17 @@ describe("checkRateLimit", () => {
     expect(await checkRateLimit("city-request", request(), { env, fetch }))
       .toEqual({ allowed: false, retryAfter: 42 });
   });
+  it("logs, without the address, when the overall ceiling is what refused", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    const from = request({ "cf-connecting-ip": "203.0.113.9" });
+    await checkRateLimit("city-request", from, { env, fetch: reply([{ allowed: false, retry_after: 9, total_reached: false }]) });
+    expect(log).not.toHaveBeenCalled();
+    await checkRateLimit("city-request", from, { env, fetch: reply([{ allowed: false, retry_after: 9, total_reached: true }]) });
+    expect(log).toHaveBeenCalledTimes(1);
+    expect(log.mock.calls[0].join(" ")).toContain("overall ceiling reached for city-request");
+    expect(log.mock.calls[0].join(" ")).not.toContain("203.0.113.9");
+    log.mockRestore();
+  });
   it.each([
     ["the migration is missing", reply({ code: "PGRST202" }, 404)],
     ["the reply is not understood", reply([])],

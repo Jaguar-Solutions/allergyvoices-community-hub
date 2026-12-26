@@ -1,5 +1,5 @@
 -- Attempt counters for the public form functions (menu-builder-request,
--- city-request, restaurant-submit).
+-- city-request, restaurant-submit, restaurant-interests).
 --
 -- Additive and safe to run twice. The functions work without it: they log
 -- that the limiter is unavailable and let the request through.
@@ -34,7 +34,7 @@ CREATE OR REPLACE FUNCTION public.check_form_rate_limit(
   p_max_per_client integer,
   p_max_total      integer
 )
-RETURNS TABLE (allowed boolean, retry_after integer)
+RETURNS TABLE (allowed boolean, retry_after integer, total_reached boolean)
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = ''
@@ -81,7 +81,8 @@ BEGIN
     RETURNING r.attempts INTO v_total;
   END IF;
 
-  allowed := v_client <= p_max_per_client AND v_total <= p_max_total;
+  total_reached := v_total > p_max_total;
+  allowed := v_client <= p_max_per_client AND NOT total_reached;
   retry_after := CASE WHEN allowed THEN 0
     ELSE GREATEST(1, pg_catalog.ceil(EXTRACT(epoch FROM v_end - v_now))::integer) END;
   RETURN NEXT;
