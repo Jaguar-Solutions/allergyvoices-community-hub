@@ -32,7 +32,7 @@ export function Section({
   ...props
 }: SectionProps) {
   return (
-    <Tag className={cn(toneClass[tone], spacingClass[spacing], className)} {...props}>
+    <Tag className={cn(toneClass[tone], spacingClass[spacing], props.id && "scroll-mt-16", className)} {...props}>
       {children}
     </Tag>
   );

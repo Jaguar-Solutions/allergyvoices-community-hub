@@ -146,6 +146,13 @@
     @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
   }
 
+  /* Focus moved here by a page change or a #hash, for screen readers and so
+     that Tab continues from here. It is not a control, so it gets no ring. */
+  [data-route-focus]:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+
   /* Heading defaults.
 
      Tracking is size-specific, never one value for every heading: letters read

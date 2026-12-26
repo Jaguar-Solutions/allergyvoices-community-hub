@@ -41,9 +41,8 @@ export default function MenuGetStarted() {
     }
   }
 
-  return <PageLayout>
+  return <PageLayout header={<MenuNav />}>
     <SEOHead title="Request free MenuBuilder setup" description="Share your restaurant’s menu and get personal help creating your interactive allergen menu." canonical="https://allergyvoices.com/menu-builder/get-started" />
-    <MenuNav />
     <section className="bg-[hsl(42_50%_97%)] py-10 text-teal-950 md:py-20">
       <Container className="grid gap-8 md:grid-cols-[4fr_5fr] md:gap-12">
         <div className="md:pt-6">

@@ -5,9 +5,11 @@ import { FooterWave } from "./FooterWave";
 
 interface PageLayoutProps {
   children: ReactNode;
+  /** Replaces the site navigation. */
+  header?: ReactNode;
 }
 
-export function PageLayout({ children }: PageLayoutProps) {
+export function PageLayout({ children, header = <Navigation /> }: PageLayoutProps) {
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <a
@@ -16,8 +18,8 @@ export function PageLayout({ children }: PageLayoutProps) {
       >
         Skip to main content
       </a>
-      <Navigation />
-      <main id="main" className="flex-1">
+      {header}
+      <main id="main" tabIndex={-1} data-route-focus="" className="flex-1">
         {children}
       </main>
       <FooterWave />

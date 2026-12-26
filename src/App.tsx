@@ -5,6 +5,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import LoadingSpinner from "@/components/LoadingSpinner";
+import { RouteScroll } from "@/components/RouteScroll";
 import ErrorBoundary from "@/components/ErrorBoundary";
 
 // Home is part of the initial bundle (it's the landing page).
@@ -55,6 +56,7 @@ const App = () => (
       <Toaster />
       <Sonner />
       <BrowserRouter>
+        <RouteScroll />
         {/* Catches render errors and, importantly for offline use, failures to
             load a lazy route chunk — otherwise those hang on a spinner. */}
         <ErrorBoundary>

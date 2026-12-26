@@ -78,7 +78,7 @@ const ProgramLanding = () => (
             <Link to="/restaurants/participate">Participate</Link>
           </Button>
           <Button asChild size="lg" variant="outline">
-            <a href="#how-it-works">Learn more</a>
+            <Link to="#how-it-works">Learn more</Link>
           </Button>
         </div>
       }

@@ -53,7 +53,10 @@ const Navigation = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [openGroup, setOpenGroup] = useState<string | null>(null);
+  const navRef = useRef<HTMLElement | null>(null);
   const groupRef = useRef<HTMLDivElement | null>(null);
+  const groupButton = useRef<HTMLButtonElement | null>(null);
+  const mobileButton = useRef<HTMLButtonElement | null>(null);
   const location = useLocation();
 
   useEffect(() => {
@@ -62,11 +65,11 @@ const Navigation = () => {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // Close menus on route change
+  // Close menus on every navigation, including to a #hash on this page.
   useEffect(() => {
     setIsMobileOpen(false);
     setOpenGroup(null);
-  }, [location.pathname]);
+  }, [location.key]);
 
   // Close dropdown on outside click
   useEffect(() => {
@@ -82,16 +85,29 @@ const Navigation = () => {
 
   // Escape closes whichever menu is open. This used to be registered only
   // alongside the desktop dropdown, so an open mobile menu had no keyboard
-  // way out — the only escape was finding the toggle again.
+  // way out — the only escape was finding the toggle again. Focus goes back
+  // to the button that opened the menu, not to the top of the document.
   useEffect(() => {
     if (!openGroup && !isMobileOpen) return;
-    const handleEsc = (e: KeyboardEvent) => {
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === "Tab" && isMobileOpen) {
+        // The open menu covers the page, so Tab stays in the header.
+        const stops = [...(navRef.current?.querySelectorAll<HTMLElement>("a[href], button") ?? [])]
+          .filter((el) => el.getClientRects().length > 0);
+        const edge = e.shiftKey ? stops[0] : stops[stops.length - 1];
+        if (document.activeElement === edge || !navRef.current?.contains(document.activeElement)) {
+          e.preventDefault();
+          (e.shiftKey ? stops[stops.length - 1] : stops[0])?.focus();
+        }
+        return;
+      }
       if (e.key !== "Escape") return;
+      (isMobileOpen ? mobileButton : groupButton).current?.focus();
       setOpenGroup(null);
       setIsMobileOpen(false);
     };
-    document.addEventListener("keydown", handleEsc);
-    return () => document.removeEventListener("keydown", handleEsc);
+    document.addEventListener("keydown", handleKey);
+    return () => document.removeEventListener("keydown", handleKey);
   }, [openGroup, isMobileOpen]);
 
   // The mobile menu covers the page, so the page behind it should not scroll:
@@ -112,6 +128,7 @@ const Navigation = () => {
 
   return (
     <nav
+      ref={navRef}
       className={cn(
         // A translucent material the page scrolls under, not an opaque strip.
         // The blur is heavy and saturated so the bar reads as glass rather
@@ -143,8 +160,17 @@ const Navigation = () => {
               if (group.children) {
                 const isOpen = openGroup === group.name;
                 return (
-                  <div key={group.name} className="relative">
+                  <div
+                    key={group.name}
+                    className="relative"
+                    // Tabbing past the last item closes the panel. A null
+                    // target is a click Safari did not focus: leave it open.
+                    onBlur={(e) => {
+                      if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setOpenGroup(null);
+                    }}
+                  >
                     <button
+                      ref={isOpen ? groupButton : undefined}
                       type="button"
                       aria-expanded={isOpen}
                       aria-haspopup="true"
@@ -217,6 +243,7 @@ const Navigation = () => {
 
           {/* Mobile toggle */}
           <button
+            ref={mobileButton}
             type="button"
             aria-label={isMobileOpen ? "Close menu" : "Open menu"}
             aria-expanded={isMobileOpen}
@@ -246,7 +273,7 @@ const Navigation = () => {
                           to={child.href}
                           className={({ isActive }) =>
                             cn(
-                              "block rounded-md px-3 py-2 font-inter text-sm font-medium",
+                              "flex min-h-11 items-center rounded-md px-3 py-2 font-inter text-sm font-medium",
                               "transition-colors active:bg-muted",
                               isActive ? "bg-muted text-foreground" : "text-muted-foreground hover:bg-muted",
                             )
@@ -264,7 +291,7 @@ const Navigation = () => {
                       to={group.href!}
                       className={({ isActive }) =>
                         cn(
-                          "block rounded-md px-3 py-2 font-inter text-sm font-medium",
+                          "flex min-h-11 items-center rounded-md px-3 py-2 font-inter text-sm font-medium",
                           isActive ? "bg-muted text-foreground" : "text-muted-foreground hover:bg-muted",
                         )
                       }
@@ -275,7 +302,7 @@ const Navigation = () => {
                 ];
               })}
               <li className="px-3 pt-3">
-                <Button asChild size="sm" className="w-full font-poppins">
+                <Button asChild className="h-11 w-full font-poppins">
                   <Link to="/#join">Join the Voices</Link>
                 </Button>
               </li>
