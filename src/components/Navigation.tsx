@@ -26,7 +26,7 @@ interface NavGroup {
  * item, and the owner-facing pages keep their own group.
  */
 const NAV: NavGroup[] = [
-  { name: "Find Restaurants", href: "/restaurants/directory" },
+  { name: "Restaurant Directory", href: "/restaurants/directory" },
   {
     name: "Resources",
     children: [
@@ -138,7 +138,7 @@ const Navigation = () => {
           </Link>
 
           {/* Desktop nav */}
-          <div className="hidden lg:flex items-center gap-7" ref={groupRef}>
+          <div className="hidden lg:flex items-center gap-4 xl:gap-7" ref={groupRef}>
             {NAV.map((group) => {
               if (group.children) {
                 const isOpen = openGroup === group.name;

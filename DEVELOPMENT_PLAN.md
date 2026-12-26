@@ -9,3 +9,11 @@
 - [x] Test emails arrived in the team mailbox (owner, 2026-12-25).
 - [x] Owner approved publishing the pages (2026-12-25).
 - [ ] Later: rate limiting for the public form functions, and committed tests for the handler and the form's failure path.
+
+## Public site review · 2026-12-25
+
+- [x] Review the live homepage, directory, recalls, restaurant offer, pricing, signup and Hearth & Table demo. Check multiple selections, dish details, modifications and clearing filters.
+- [x] Add a homepage link to MenuBuilder alongside free participation, label the directory consistently with its launch status and explain pre-visit menu use, kitchen review and opt-in pricing. Local only.
+- [x] Verify 124 unit tests, type checking, lint (8 warnings), content checks, Vite build and Playwright navigation from 320 to 1440 px, including mocked request failure and retry. The sandbox blocked the tsx CLI pipe. Running the sitemap script via node --import tsx skipped remote restaurant data. Regenerate with network access before release.
+- [ ] Separate menu app follow-up: add a demo-only link back to restaurant setup, explain that all dishes remain grouped by status and clarify coverage beyond the nine US filters.
+- [x] Commit the reviewed community changes (branch review/phase1-readiness, not pushed).

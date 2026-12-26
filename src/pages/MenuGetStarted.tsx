@@ -50,7 +50,7 @@ export default function MenuGetStarted() {
           <p className="text-xs font-bold uppercase tracking-[.18em] text-teal-800">Free setup · 60 days free</p>
           <h1 className="mt-4 font-serif text-4xl font-bold tracking-tight sm:text-5xl">Let’s build your allergen menu.</h1>
           <p className="mt-5 leading-relaxed">Tell us about your restaurant. We’ll email you to get started. No account or credit card needed.</p>
-          <p className="mt-4 text-sm">Continue for $19/month per location for your first year. <Link className="font-semibold underline" to="/menu-builder/pricing">See pricing</Link></p>
+          <p className="mt-4 text-sm">After the trial, you pay only if you opt in. It’s $19/month per location for the first year. <Link className="font-semibold underline" to="/menu-builder/pricing">See pricing</Link></p>
         </div>
         <div className="rounded-3xl border border-teal-900/10 bg-white p-6 shadow-lg shadow-teal-950/5 md:col-start-2 md:row-span-2 md:row-start-1 sm:p-9">
           {status === "sent" ? <div role="status">

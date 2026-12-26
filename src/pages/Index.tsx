@@ -225,30 +225,35 @@ const Index = () => {
                   card so it survives a glance, but kept visually secondary to
                   the family message above: no fill, no brand color, and it
                   sits below the primary actions. */}
-              <Link
-                to="/restaurants/participate"
-                className="group flex items-center gap-3 rounded-xl border border-border bg-background/60 p-3 backdrop-blur-sm transition-colors hover:border-primary/40 hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:max-w-md"
-              >
-                <span
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-coral/15"
-                  aria-hidden="true"
+              <div className="space-y-2 sm:max-w-md">
+                <Link
+                  to="/restaurants/participate"
+                  className="group flex items-center gap-3 rounded-xl border border-border bg-background/60 p-3 backdrop-blur-sm transition-colors hover:border-primary/40 hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:max-w-md"
                 >
-                  <Utensils className="h-4 w-4 text-accent-strong" />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block font-poppins text-sm font-semibold text-foreground">
-                    Run a restaurant?
+                  <span
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-coral/15"
+                    aria-hidden="true"
+                  >
+                    <Utensils className="h-4 w-4 text-accent-strong" />
                   </span>
-                  <span className="block font-inter text-sm text-muted-foreground">
-                    Share your restaurant&apos;s practices. It&apos;s free,
-                    anywhere in the U.S.
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-poppins text-sm font-semibold text-foreground">
+                      Run a restaurant?
+                    </span>
+                    <span className="block font-inter text-sm text-muted-foreground">
+                      Share your restaurant&apos;s practices. It&apos;s free,
+                      anywhere in the U.S.
+                    </span>
                   </span>
-                </span>
-                <ArrowRight
-                  className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5"
-                  aria-hidden="true"
-                />
-              </Link>
+                  <ArrowRight
+                    className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5"
+                    aria-hidden="true"
+                  />
+                </Link>
+                <Link to="/menu-builder" className="inline-block py-1 font-inter text-sm font-semibold text-primary underline underline-offset-4">
+                  Create an interactive allergen menu with MenuBuilder
+                </Link>
+              </div>
             </div>
             <div className="relative">
               <FoodAllergyInfographics />

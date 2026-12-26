@@ -75,7 +75,7 @@ function MenuPreview() {
         </div>
         <p className="mt-1 text-center text-xs font-medium uppercase tracking-widest text-teal-800">Sample menu</p>
         <fieldset className="my-5">
-          <legend className="mb-2 text-sm font-semibold">Tap an allergen to try it</legend>
+          <legend className="mb-2 text-sm font-semibold">Try one or more allergens</legend>
           <div className="flex flex-wrap gap-1.5">
             {["Milk", "Wheat", "Sesame"].map((name) => {
               const active = selected.includes(name);
@@ -99,7 +99,7 @@ function MenuPreview() {
                 <div className="text-xs leading-5">
                   <p className="text-sm font-semibold">{name}</p>
                   {matches.length > 0 && <p className="text-rose-800">Contains {matches.join(", ").toLowerCase()}</p>}
-                  {selected.includes(modification) && <p>Ask about omitting sesame. Shared wok.</p>}
+                  {selected.includes(modification) && <p>Ask about omitting sesame. Wheat remains in the soy sauce. Shared wok.</p>}
                   {selected.includes(possible) && <p className="text-amber-900">May contain wheat</p>}
                   {selected.length > 0 && !matches.length && !selected.includes(possible) && <p>No selected allergens listed</p>}
                 </div>
@@ -134,10 +134,10 @@ export default function MenuBuilder() {
             <div>
               <p className="text-sm font-bold uppercase tracking-[0.16em] text-teal-800">MenuBuilder for restaurants</p>
               <h1 className="mt-5 font-serif text-5xl font-bold leading-[1.04] tracking-tight lg:text-6xl xl:text-7xl">
-                Put allergen details <em className="text-teal-700">on the menu.</em>
+                Help families choose <em className="text-teal-700">where to eat.</em>
               </h1>
               <p className="mt-6 max-w-xl text-lg leading-relaxed text-slate-700">
-                Send us your menu. We’ll turn it into an interactive guide your kitchen reviews and your guests can explore with a QR code. No app download needed.
+                Guests can check each dish for multiple allergens before they visit. We build your interactive menu from your PDF or link. Your kitchen supplies and confirms the allergen details.
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <Link to="/menu-builder/get-started" className="inline-flex items-center gap-3 rounded-full bg-teal-800 px-6 py-3 font-semibold text-white hover:bg-teal-950">
@@ -148,7 +148,8 @@ export default function MenuBuilder() {
                 </a>
               </div>
               <p className="mt-5 text-sm leading-relaxed">
-                Free setup and 60 days free. <Link className="font-semibold underline underline-offset-4" to="/menu-builder/pricing">See pricing</Link>
+                Free setup and 60 days free. No credit card needed.<br />
+                After the trial, you pay only if you opt in. It’s $19/month per location for the first year. <Link className="font-semibold underline underline-offset-4" to="/menu-builder/pricing">See pricing</Link>
               </p>
             </div>
             <MenuPreview />
@@ -166,7 +167,7 @@ export default function MenuBuilder() {
             ))}
           </ol>
           <p className="mt-12 text-lg">
-            Founding restaurants pay $19 a month per location for the first year after the trial.{" "}
+            Guests can open the link at home or scan the QR code at the table. No app needed.{" "}
             <Link to="/menu-builder/get-started" className="font-semibold text-teal-800 underline underline-offset-4">Request free setup</Link>
           </p>
         </Container>
