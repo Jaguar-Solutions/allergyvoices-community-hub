@@ -7,6 +7,12 @@
  * submission that is already stored. It writes to exactly one table, sets
  * exactly three booleans, and can neither create a restaurant nor change a
  * listing's publication state.
+ *
+ * The id it receives is the one `restaurant-submit` replied with: a
+ * submission id. (A restaurant id is still accepted, for pages opened before
+ * that changed.) When that submission is being held for review because we
+ * cannot tell who sent it, the request is logged but the listing's stored
+ * choices are left alone, and the reply does not say so.
  */
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
@@ -44,12 +50,57 @@ Deno.serve(async (req) => {
     return json({ error: "Invalid request body" }, 400);
   }
 
-  const restaurantId = payload.restaurantId;
-  if (typeof restaurantId !== "string" || !UUID_RE.test(restaurantId)) {
+  const receivedId = payload.restaurantId;
+  if (typeof receivedId !== "string" || !UUID_RE.test(receivedId)) {
     return json({ error: "A valid restaurant id is required." }, 400);
   }
 
   const supabase = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
+  const flag = (key: string) => payload[key] === true;
+
+  const { data: submission, error: submissionError } = await supabase
+    .from("restaurant_submissions")
+    .select("restaurant_id")
+    .eq("id", receivedId)
+    .maybeSingle();
+  if (submissionError) {
+    console.error("submission lookup failed", submissionError);
+    return json({ error: "Could not save your request." }, 500);
+  }
+
+  if (submission) {
+    const { data: held, error: heldError } = await supabase
+      .from("restaurant_events")
+      .select("id")
+      .eq("restaurant_id", submission.restaurant_id)
+      .eq("event_type", "resubmission_held")
+      .eq("payload->>submission_id", receivedId)
+      .limit(1);
+    if (heldError) {
+      console.error("held lookup failed", heldError);
+      return json({ error: "Could not save your request." }, 500);
+    }
+    if (held.length > 0) {
+      const { error } = await supabase.from("restaurant_events").insert({
+        restaurant_id: submission.restaurant_id,
+        event_type: "resources_requested_held",
+        actor_type: "system",
+        note: "Asked for by the sender of a held resubmission. NOT applied.",
+        payload: {
+          submission_id: receivedId,
+          wants_best_practices_guide: flag("wants_best_practices_guide"),
+          wants_menu_help: flag("wants_menu_help"),
+          wants_updates: flag("wants_updates"),
+        },
+      });
+      if (error) {
+        console.error("held interest insert failed", error);
+        return json({ error: "Could not save your request." }, 500);
+      }
+      return json({ ok: true });
+    }
+  }
+  const restaurantId = submission?.restaurant_id ?? receivedId;
 
   // The id came from the browser, so confirm it names a real restaurant
   // before writing a row keyed to it.
@@ -62,8 +113,6 @@ Deno.serve(async (req) => {
   if (!restaurant) {
     return json({ error: "Unknown restaurant." }, 404);
   }
-
-  const flag = (key: string) => payload[key] === true;
 
   const { error } = await supabase.from("restaurant_interests").upsert(
     {
