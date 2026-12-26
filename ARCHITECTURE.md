@@ -235,8 +235,10 @@ edge function.
 
 **Public forms prove nothing about the sender.** A repeat survey may change a
 listing only if it was never published and the contact email matches the one on
-file; anything else is held for an admin. `restaurant-submit`, `city-request`
-and `menu-builder-request` share a rate limiter
+file; anything else is held for an admin in an event, never as a submission
+version, because admin screens treat the newest version as the restaurant's own
+answers. `restaurant-submit`, `restaurant-interests`, `city-request` and
+`menu-builder-request` share a rate limiter
 (`supabase/functions/_shared/rate-limit.ts`, counted in `form_rate_limits`). It
 identifies callers by `cf-connecting-ip`, because the start of
 `x-forwarded-for` can be forged, and stores only a keyed hash that changes every

@@ -218,35 +218,53 @@ has **never been published** and the contact email equals the one on file.
 Every other repeat submission is held:
 
 - The listing, its status, its consent and its contact stay as they were.
-- The answers are saved as a new version.
-- Activity shows `resubmission_held`, with the sender and the version number.
+- The proposed details, contact and answers are kept only in the
+  `resubmission_held` event. They are **not** a version, so publishing, editing,
+  the CSV export and the improvement report never use them.
+- Activity shows `resubmission_held`, with the sender and a submission id.
 - The team gets an email comparing current and proposed details. If the sender
   asked not to be published, the subject starts with "ACTION NEEDED".
 
 The sender sees the normal thank-you page and email, and is not told.
 
-**The held version is now the latest one.** "Publish", "Republish latest
-version", the response editor, the improvement report and the CSV export all
-use the latest version, so they would use these unverified answers.
+One exception: a never-published, self-submitted listing with no contact, no
+answers and status "New submission" is what a failed first attempt leaves
+behind. The next submission completes it.
 
 **First,** ask the contact already on file whether the change is theirs. An
 email address that matches proves little, because anyone can type it.
 
+**To reject it,** do nothing.
+
 **To apply it:**
 
 1. Copy the proposed details from the email into "Listing details" and press "Save details".
-2. Read the answers, then press "Republish latest version".
-3. If the contact changed, update it in the SQL editor (there is no screen for this):
+2. Copy the answers into a new version, using the submission id from the email:
+
+   ```sql
+   insert into public.restaurant_submissions
+     (id, restaurant_id, version, answers, schema_version, submitted_at)
+   select (e.payload->>'submission_id')::uuid, e.restaurant_id,
+          coalesce((select max(s.version) from public.restaurant_submissions s
+                    where s.restaurant_id = e.restaurant_id), 0) + 1,
+          e.payload->'answers', (e.payload->>'schema_version')::int, e.created_at
+   from public.restaurant_events e
+   where e.event_type = 'resubmission_held'
+     and e.payload->>'submission_id' = '<submission id>';
+   ```
+
+   It should report one row. Running it again fails rather than adding a copy.
+3. Reload the listing, read the answers, then press "Republish latest version"
+   (or "Publish to directory").
+4. If the contact changed, update it in the SQL editor (there is no screen for this):
    `update public.restaurant_contacts set manager_name = '...', manager_email = '...', position = '...' where restaurant_id = '<listing id>' and is_primary;`
 
-**If they no longer want to be listed:** press "Hide listing" first, then set
-consent to "No". The database refuses "No" on a listing that is still published.
+**If they no longer want to be listed:** if the listing is published, press
+"Hide listing" first. Then set consent to "No". The database refuses "No" on a
+listing that is still published.
 
-**To reject it,** delete that version, or a later republish will use it:
-`delete from public.restaurant_submissions where restaurant_id = '<listing id>' and version = <held version>;`
-
-The proposal is also stored in `restaurant_events.payload`, in case the email
-is lost. It contains contact details. Only admins can read that table.
+If the email is lost, the whole proposal is in `restaurant_events.payload`. It
+contains contact details. Only admins can read that table.
 
 ## Admin email
 
