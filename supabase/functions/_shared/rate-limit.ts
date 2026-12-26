@@ -35,7 +35,7 @@ export interface RateLimitDeps {
 /** Avoid "required", "valid" and "too large": src/program/sync.ts parks a
  *  queued survey at once when it reads those. With any other wording it
  *  retries on later flushes, and parks the survey after five failures until
- *  someone taps "Send now". Parked surveys stay on the device. */
+ *  someone taps "Send all now". Parked surveys stay on the device. */
 export const RATE_LIMIT_MESSAGE =
   "We've received several submissions from this connection in a short time. " +
   "Please wait a while and try again, or email info@allergyvoices.com.";
