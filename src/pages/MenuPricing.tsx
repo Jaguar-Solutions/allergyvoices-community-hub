@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight, Check, Plus } from "lucide-react";
 import { Container, PageLayout } from "@/components/layout";
 import SEOHead from "@/components/SEOHead";
+import { ROUTE_SEO } from "@/config/seo";
 import { MenuNav } from "./MenuNav";
 
 const questions = [
@@ -13,7 +14,7 @@ const questions = [
 
 export default function MenuPricing() {
   return <PageLayout header={<MenuNav />}>
-    <SEOHead title="MenuBuilder pricing for restaurants" description="Try MenuBuilder with free setup and 60 days free. Founding restaurants pay $19 a month for their first year if they continue." canonical="https://allergyvoices.com/menu-builder/pricing" />
+    <SEOHead {...ROUTE_SEO["/menu-builder/pricing"]} />
     <section className="bg-[hsl(42_50%_97%)] py-12 text-teal-950 md:py-20">
       <Container>
         <p className="text-center text-xs font-bold uppercase tracking-[.18em] text-teal-800">Founding restaurant offer</p>

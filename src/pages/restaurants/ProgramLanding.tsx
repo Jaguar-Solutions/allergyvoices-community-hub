@@ -9,6 +9,7 @@ import {
   Users,
 } from "lucide-react";
 import SEOHead from "@/components/SEOHead";
+import { ROUTE_SEO } from "@/config/seo";
 import { Container, PageHeader, PageLayout, Section } from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -63,10 +64,7 @@ const HOW_IT_WORKS = [
 
 const ProgramLanding = () => (
   <PageLayout>
-    <SEOHead
-      title="Restaurant Allergy Transparency Program"
-      description="A free public directory of restaurants that voluntarily share how they handle food allergies. Not a certification, not an inspection — just transparency so families can make informed dining decisions."
-    />
+    <SEOHead {...ROUTE_SEO["/restaurants"]} />
     <PageHeader
       eyebrow="For restaurants"
       title="Restaurant Allergy Transparency Program"

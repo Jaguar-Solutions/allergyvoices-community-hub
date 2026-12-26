@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight, CheckCircle2, FileText, ClipboardCheck, QrCode } from "lucide-react";
 import { Container, PageLayout } from "@/components/layout";
 import SEOHead from "@/components/SEOHead";
+import { ROUTE_SEO } from "@/config/seo";
 import { supabase } from "@/integrations/supabase/client";
 import { MenuNav } from "./MenuNav";
 
@@ -42,7 +43,7 @@ export default function MenuGetStarted() {
   }
 
   return <PageLayout header={<MenuNav />}>
-    <SEOHead title="Request free MenuBuilder setup" description="Share your restaurant’s menu and get personal help creating your interactive allergen menu." canonical="https://allergyvoices.com/menu-builder/get-started" />
+    <SEOHead {...ROUTE_SEO["/menu-builder/get-started"]} />
     <section className="bg-[hsl(42_50%_97%)] py-10 text-teal-950 md:py-20">
       <Container className="grid gap-8 md:grid-cols-[4fr_5fr] md:gap-12">
         <div className="md:pt-6">

@@ -2,91 +2,109 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://allergyvoices.com/</loc>
-    <lastmod>2026-08-10</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://allergyvoices.com/findings</loc>
-    <lastmod>2026-08-10</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://allergyvoices.com/recalls</loc>
-    <lastmod>2026-08-10</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://allergyvoices.com/resources</loc>
-    <lastmod>2026-08-10</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://allergyvoices.com/allergens</loc>
-    <lastmod>2026-08-10</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://allergyvoices.com/dining</loc>
-    <lastmod>2026-08-10</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://allergyvoices.com/schools-teens</loc>
-    <lastmod>2026-08-10</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://allergyvoices.com/directory</loc>
-    <lastmod>2026-08-10</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://allergyvoices.com/menu-builder</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://allergyvoices.com/menu-builder/pricing</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://allergyvoices.com/menu-builder/get-started</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://allergyvoices.com/restaurants</loc>
-    <lastmod>2026-08-10</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://allergyvoices.com/restaurants/directory</loc>
-    <lastmod>2026-08-10</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://allergyvoices.com/restaurants/participate</loc>
-    <lastmod>2026-08-10</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://allergyvoices.com/about</loc>
-    <lastmod>2026-08-10</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
     <loc>https://allergyvoices.com/policies/privacy</loc>
-    <lastmod>2026-08-10</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
     <loc>https://allergyvoices.com/policies/terms</loc>
-    <lastmod>2026-08-10</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
     <loc>https://allergyvoices.com/policies/restaurant-participation</loc>
-    <lastmod>2026-08-10</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.4</priority>
   </url>
@@ -143,486 +161,6 @@
     <lastmod>2026-04-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://allergyvoices.com/recalls/2026-01-30-taro-cakes</loc>
-    <lastmod>2026-06-23</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://allergyvoices.com/recalls/2026-02-25-weikfield-custard-powder-kesar-pista</loc>
-    <lastmod>2026-06-23</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://allergyvoices.com/recalls/2026-03-23-booey-s-dragon-s-breath-sauce</loc>
-    <lastmod>2026-05-02</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://allergyvoices.com/recalls/2026-03-23-park-st-deli-macaroni-cheese</loc>
-    <lastmod>2026-06-23</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://allergyvoices.com/recalls/2026-03-27-heck-minted-lamb-burgers-2-pack</loc>
-    <lastmod>2026-08-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://allergyvoices.com/recalls/2026-03-31-m-m-s-pipoca</loc>
-    <lastmod>2026-08-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://allergyvoices.com/recalls/2026-04-01-label-is-predominantly-green-with-white-lettering-in-a-clear</loc>
-    <lastmod>2026-05-02</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://allergyvoices.com/recalls/2026-04-02-wawa-diet-iced-tea-lemon-pint-16oz</loc>
-    <lastmod>2026-06-13</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://allergyvoices.com/recalls/2026-04-02-wawa-diet-lemonade-pint-16oz</loc>
-    <lastmod>2026-06-13</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://allergyvoices.com/recalls/2026-04-02-wawa-fruit-punch-pint-16oz</loc>
-    <lastmod>2026-06-13</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://allergyvoices.com/recalls/2026-04-02-wawa-iced-tea-lemon-16-oz-pint</loc>
-    <lastmod>2026-06-13</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://allergyvoices.com/recalls/2026-04-17-millennium-peanuts-caramel-milk-chocolate</loc>
-    <lastmod>2026-08-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://allergyvoices.com/recalls/2026-04-18-authentic-greek-yoghurt-with-vanilla</loc>
-    <lastmod>2026-08-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://allergyvoices.com/recalls/2026-04-22-undeclared-peanut-cookies</loc>
-    <lastmod>2026-04-22</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://allergyvoices.com/recalls/2026-04-27-winfield-s-cwb-chocolate-bar</loc>
-    <lastmod>2026-07-28</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://allergyvoices.com/recalls/2026-04-29-25-sunflower-seeds-c-s</loc>
-    <lastmod>2026-07-07</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://allergyvoices.com/recalls/2026-04-29-5-sunflower-seeds-c-ns</loc>
-    <lastmod>2026-07-07</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://allergyvoices.com/recalls/2026-04-29-5-sunflower-seeds-c-s</loc>
-    <lastmod>2026-07-07</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://allergyvoices.com/recalls/2026-04-29-6-11oz-no-salt-sunflower-seeds</loc>
-    <lastmod>2026-07-07</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://allergyvoices.com/recalls/2026-04-29-6-11oz-sunflower-seeds-salted</loc>
-    <lastmod>2026-07-07</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://allergyvoices.com/recalls/2026-04-29-8-9-5oz-tub-nut-sunflower-seed</loc>
-    <lastmod>2026-07-07</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://allergyvoices.com/recalls/2026-05-04-ice-pop-d-dioses-arroz-con-leche-4-oz-85-g-with</loc>
-    <lastmod>2026-07-28</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://allergyvoices.com/recalls/2026-05-04-ice-pop-d-dioses-coconut-4-oz-85-g-with</loc>
-    <lastmod>2026-07-28</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://allergyvoices.com/recalls/2026-05-04-ice-pop-d-dioses-cookies-cream-1-bar-81-7-g-with</loc>
-    <lastmod>2026-07-28</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://allergyvoices.com/recalls/2026-05-04-ice-pop-d-dioses-fresa-leche-4-oz-85-g-with</loc>
-    <lastmod>2026-07-28</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://allergyvoices.com/recalls/2026-05-04-ice-pop-d-dioses-grocella-1-bar-81-7-g-with</loc>
-    <lastmod>2026-07-28</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://allergyvoices.com/recalls/2026-05-04-ice-pop-d-dioses-guayaba-1-bar-81-7-g-with</loc>
-    <lastmod>2026-07-28</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://allergyvoices.com/recalls/2026-05-04-ice-pop-d-dioses-limon-4-oz-85-g-with</loc>
-    <lastmod>2026-07-28</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://allergyvoices.com/recalls/2026-05-04-ice-pop-d-dioses-mamey-1-bar-81-7-g-with</loc>
-    <lastmod>2026-07-28</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://allergyvoices.com/recalls/2026-05-04-ice-pop-d-dioses-mango-3-7-oz-81-7-g-with</loc>
-    <lastmod>2026-07-28</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://allergyvoices.com/recalls/2026-05-04-ice-pop-d-dioses-nanche-1-bar-81-7-g-with</loc>
-    <lastmod>2026-07-28</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://allergyvoices.com/recalls/2026-05-04-ice-pop-d-dioses-nuez-1-bar-81-7-g-with</loc>
-    <lastmod>2026-07-28</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://allergyvoices.com/recalls/2026-05-04-ice-pop-d-dioses-pina-colada-1-bar-81-7-g-with</loc>
-    <lastmod>2026-07-28</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://allergyvoices.com/recalls/2026-05-04-ice-pop-d-dioses-pistachio-1-bar-81-7-g-with</loc>
-    <lastmod>2026-07-28</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://allergyvoices.com/recalls/2026-05-04-ice-pop-d-dioses-rompope-4-oz-85-g-with</loc>
-    <lastmod>2026-07-28</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://allergyvoices.com/recalls/2026-05-04-ice-pop-d-dioses-tamarindo-1-bar-81-7-g-with</loc>
-    <lastmod>2026-07-28</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://allergyvoices.com/recalls/2026-05-04-ice-pop-d-dioses-vainilla-4-oz-85-g-with</loc>
-    <lastmod>2026-07-28</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://allergyvoices.com/recalls/2026-05-04-market-of-choice-vegan-kale-caesar-salad</loc>
-    <lastmod>2026-06-16</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://allergyvoices.com/recalls/2026-05-06-daylesford-organic-minestrone-soup-with-cannellini-beans-pas</loc>
-    <lastmod>2026-08-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://allergyvoices.com/recalls/2026-05-07-coopers-bbq-60-gal-bean-mix-box</loc>
-    <lastmod>2026-07-22</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://allergyvoices.com/recalls/2026-05-07-ec-hot-links-seasoning-45-05</loc>
-    <lastmod>2026-07-22</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://allergyvoices.com/recalls/2026-05-07-jb-chicken-sknls-35-73</loc>
-    <lastmod>2026-07-22</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://allergyvoices.com/recalls/2026-05-07-johnny-s-salad-and-pasta-elegance-5-5-oz</loc>
-    <lastmod>2026-07-22</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://allergyvoices.com/recalls/2026-05-07-smoked-sausage-spice-32-86</loc>
-    <lastmod>2026-07-22</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://allergyvoices.com/recalls/2026-05-08-fly-by-jing-branded-creamy-sesame-noodles-3-8-oz-packets-sol</loc>
-    <lastmod>2026-06-13</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://allergyvoices.com/recalls/2026-05-08-lunds-byerly-s-curry-powder-sweet</loc>
-    <lastmod>2026-06-16</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://allergyvoices.com/recalls/2026-05-13-nutrisystem</loc>
-    <lastmod>2026-06-30</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://allergyvoices.com/recalls/2026-05-13-pearl-milling-company-original-pancake-waffle-mix-complete-m</loc>
-    <lastmod>2026-07-07</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://allergyvoices.com/recalls/2026-05-16-hot-chilli-pesto</loc>
-    <lastmod>2026-08-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://allergyvoices.com/recalls/2026-05-18-raw-shelled-peanuts-runner-type-2</loc>
-    <lastmod>2026-06-16</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://allergyvoices.com/recalls/2026-05-19-individual-unit-label-both-lid-and-front-of-cup-whole-foods</loc>
-    <lastmod>2026-06-23</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://allergyvoices.com/recalls/2026-05-20-birch-benders-sweet-potato-pancake-and-waffle-mix-12oz-bag</loc>
-    <lastmod>2026-06-16</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://allergyvoices.com/recalls/2026-05-21-divilly-brothers-no-added-nitrite-crumbed-ham</loc>
-    <lastmod>2026-08-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://allergyvoices.com/recalls/2026-05-22-boichik-bagels-whitefish-salad-ingredients-smoked-whitefish</loc>
-    <lastmod>2026-07-07</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://allergyvoices.com/recalls/2026-05-22-boichik-bagles-pumpernickel-mix-bagels-6-pre-sliced-bagels</loc>
-    <lastmod>2026-07-07</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://allergyvoices.com/recalls/2026-05-22-boichik-bagles-tuna-salad-ingredients-albacore-tuna</loc>
-    <lastmod>2026-07-07</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://allergyvoices.com/recalls/2026-05-22-shama-falooda-almond-flavour-drink</loc>
-    <lastmod>2026-08-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://allergyvoices.com/recalls/2026-05-28-azuma-foods-tako-wasabi-seasoned-octopus-with-wasabi-perisha</loc>
-    <lastmod>2026-06-30</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://allergyvoices.com/recalls/2026-05-28-gu-double-sea-salted-caramel-frozen-dessert</loc>
-    <lastmod>2026-08-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://allergyvoices.com/recalls/2026-05-28-vanilla-dessert-shells-giant</loc>
-    <lastmod>2026-07-22</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://allergyvoices.com/recalls/2026-06-10-pepperoni-rolls</loc>
-    <lastmod>2026-07-14</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://allergyvoices.com/recalls/2026-06-11-honeycomb-blast-choc-bar</loc>
-    <lastmod>2026-08-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://allergyvoices.com/recalls/2026-06-15-first-street-dark-chocolate-raisins</loc>
-    <lastmod>2026-07-14</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://allergyvoices.com/recalls/2026-06-19-ola-ola-pounded-groundnuts-intwilo</loc>
-    <lastmod>2026-07-28</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://allergyvoices.com/recalls/2026-06-24-bakr-brown-butter-chocolate-chunk-ready-to-bake-cookie-dough</loc>
-    <lastmod>2026-07-22</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://allergyvoices.com/recalls/2026-06-24-high-valley-orchard-chocolate-covered-raisins</loc>
-    <lastmod>2026-07-22</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://allergyvoices.com/recalls/2026-06-24-morrisons-coronation-chicken-pasta</loc>
-    <lastmod>2026-08-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://allergyvoices.com/recalls/2026-06-25-fusia-asian-inspirations-kimchi-tofu-kimbap-8-1-oz-230-g-pap</loc>
-    <lastmod>2026-08-04</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://allergyvoices.com/recalls/2026-06-27-morrisons-maple-bacon-back-of-the-net</loc>
-    <lastmod>2026-08-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://allergyvoices.com/recalls/2026-06-30-clayton-park-kitchen-chicken-mushroom-sauce</loc>
-    <lastmod>2026-08-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://allergyvoices.com/recalls/2026-07-03-capsicana-easy-going-mild-salsa</loc>
-    <lastmod>2026-08-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://allergyvoices.com/recalls/2026-07-03-minton-donello-organic-white-orzo</loc>
-    <lastmod>2026-08-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://allergyvoices.com/recalls/2026-07-08-wonton-wrappers-packed-into-clear-flexible-plastic-bag-and-s</loc>
-    <lastmod>2026-08-04</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://allergyvoices.com/recalls/2026-07-14-1001-delights-dubai-style-pistachio-ice-cream</loc>
-    <lastmod>2026-08-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://allergyvoices.com/recalls/2026-07-18-doritos-chilli-heatwave</loc>
-    <lastmod>2026-08-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://allergyvoices.com/recalls/2026-07-25-medium-coloured-ladybird</loc>
-    <lastmod>2026-08-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://allergyvoices.com/recalls/2026-07-31-lay-s-sour-cream-dill-crisps</loc>
-    <lastmod>2026-08-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://allergyvoices.com/recalls/2026-08-06-compliments-brand-smashed-100-chicken-burgers</loc>
-    <lastmod>2026-08-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://allergyvoices.com/recalls/2026-08-07-momchipz-brand-veggie-chips-broccoli-florets-cauliflower</loc>
-    <lastmod>2026-08-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://allergyvoices.com/recalls/2026-08-08-pc-organics-brand-and-frankie-s-organic-brand-plant-based-ch</loc>
-    <lastmod>2026-08-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://allergyvoices.com/allergens/egg</loc>

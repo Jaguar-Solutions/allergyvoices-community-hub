@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import SEOHead from "@/components/SEOHead";
+import { ROUTE_SEO } from "@/config/seo";
 import {
   Container,
   Disclaimer,
@@ -19,10 +20,7 @@ const Findings = () => {
 
   return (
     <PageLayout>
-      <SEOHead
-        title="Latest Medical Findings"
-        description="Plain-language summaries of food allergy research, FDA updates, treatment news, and clinical trials. Reviewed before publishing; sources always linked."
-      />
+      <SEOHead {...ROUTE_SEO["/findings"]} />
       <PageHeader
         eyebrow="Latest medical findings"
         title="Research, treatments, and guideline updates"

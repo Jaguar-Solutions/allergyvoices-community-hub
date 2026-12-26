@@ -74,7 +74,6 @@ function listPublishedSlugs(
     const lastmod =
       (typeof data.last_reviewed === "string" && data.last_reviewed) ||
       (typeof data.published_date === "string" && data.published_date) ||
-      (typeof data.recall_date === "string" && data.recall_date) ||
       undefined;
     routes.push({ path: `${pathPrefix}/${slug}`, lastmod, changefreq, priority });
   }
@@ -175,7 +174,7 @@ ${urls}
 async function main() {
   const dynamic: ContentRoute[] = [
     ...listPublishedSlugs("articles", "/findings", "weekly", 0.7),
-    ...listPublishedSlugs("recalls", "/recalls", "monthly", 0.6),
+    // Not recalls: they are listed on /recalls and have no pages of their own.
     ...listPublishedSlugs("allergens", "/allergens", "weekly", 0.8),
     ...listPublishedSlugs("resources", "/resources", "monthly", 0.7),
     ...(await listRestaurantRoutes()),

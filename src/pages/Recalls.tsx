@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Search, SlidersHorizontal } from "lucide-react";
 import SEOHead from "@/components/SEOHead";
+import { ROUTE_SEO } from "@/config/seo";
 import {
   Container,
   Disclaimer,
@@ -111,10 +112,7 @@ const Recalls = () => {
 
   return (
     <PageLayout>
-      <SEOHead
-        title="Recalls and Alerts"
-        description="Food allergen recalls and alerts pulled from FDA, USDA FSIS, Canada, and UK FSA, with structured details and links to the official source."
-      />
+      <SEOHead {...ROUTE_SEO["/recalls"]} />
       <PageHeader
         eyebrow="Recalls & alerts"
         title="Allergen recalls from official sources"

@@ -28,6 +28,7 @@ const NotFound = () => {
       <SEOHead
         title="Page not found"
         description="That page doesn't exist. Here's where to find what you were looking for."
+        noindex
       />
       <Section className="pt-28 md:pt-32">
         <Container width="narrow">

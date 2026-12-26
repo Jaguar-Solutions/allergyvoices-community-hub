@@ -139,33 +139,7 @@ const Index = () => {
 
   return (
     <PageLayout>
-      <SEOHead
-        title="AllergyVoices — Every ingredient matters. Every voice counts."
-        description="A calm, practical hub for food allergy families. Plain-language medical findings, recalls from official sources, and real-world resources for home, school, dining, and travel."
-        keywords="food allergies, food allergy resources, allergen recalls, food allergy research, food allergy families, allergist, anaphylaxis"
-        structuredData={{
-          "@context": "https://schema.org",
-          "@graph": [
-            {
-              "@type": "Organization",
-              "@id": "https://allergyvoices.com/#org",
-              name: "AllergyVoices",
-              url: "https://allergyvoices.com",
-              logo: "https://allergyvoices.com/allergy-voices-logo.png",
-              description:
-                "A community-driven hub for food allergy families: research, recalls, and resources.",
-            },
-            {
-              "@type": "WebSite",
-              "@id": "https://allergyvoices.com/#website",
-              url: "https://allergyvoices.com",
-              name: "AllergyVoices",
-              publisher: { "@id": "https://allergyvoices.com/#org" },
-              inLanguage: "en-US",
-            },
-          ],
-        }}
-      />
+      <SEOHead />
 
       {/* Hero */}
       <Section spacing="lg" as="div" className="bg-brand-soft pt-28 md:pt-32 relative overflow-hidden">

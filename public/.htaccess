@@ -12,6 +12,17 @@
   RewriteEngine On
   RewriteBase /
 
+  # www is the same site at a second address. The path is taken from the
+  # request line so its encoding survives; Apache adds the query itself (a "?"
+  # inside the captured text is refused with a 403).
+  # Real files are still answered on www: a browser that already has the site's
+  # service worker there cannot follow a redirect to another host when it
+  # checks sw.js, so redirecting those would freeze it on an old version.
+  RewriteCond %{HTTP_HOST} ^www\.allergyvoices\.com$ [NC]
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{THE_REQUEST} ^\S+\s(/[^?\s]*)
+  RewriteRule ^ https://allergyvoices.com%1 [R=301,L,NE]
+
   # /menus/ is the separate AllergyVoices menu application (its own repo,
   # built with VITE_BASE_PATH=/menus/ and uploaded to public_html/menus/).
   # Its client-side routes (/menus/r/:slug, /menus/region/:slug) must fall
@@ -22,6 +33,13 @@
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d
   RewriteRule ^menus/ /menus/index.html [L]
+
+  # Main pages have a copy of index.html with their own title and link
+  # preview (scripts/generate-heads.ts). Same page, same address, no redirect.
+  RewriteCond %{REQUEST_URI} !^/(menus|assets|_pages)/
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{DOCUMENT_ROOT}/_pages/$1.html -f
+  RewriteRule ^(.+?)/?$ /_pages/$1.html [L]
 
   # Don't rewrite real files (assets, sitemap.xml, robots.txt, .htaccess).
   RewriteCond %{REQUEST_FILENAME} !-f

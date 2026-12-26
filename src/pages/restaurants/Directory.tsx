@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { MapPin, Search, SlidersHorizontal, Store } from "lucide-react";
 import SEOHead from "@/components/SEOHead";
+import { ROUTE_SEO } from "@/config/seo";
 import { Container, PageHeader, PageLayout, Section } from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -80,17 +81,7 @@ const RestaurantDirectory = () => {
 
   return (
     <PageLayout>
-      {/* Before launch the old description claimed restaurants had already
-          shared information, which a search result would have shown to people
-          the directory cannot yet help. */}
-      <SEOHead
-        title={preLaunch ? "Restaurant Directory — launching soon" : "Restaurant Directory"}
-        description={
-          preLaunch
-            ? `AllergyVoices is launching its restaurant allergy-transparency directory in ${LAUNCH_CITIES_PHRASE}. Restaurants nationwide may participate.`
-            : "Search restaurants that voluntarily share how they handle food-allergy requests, including staff training, ingredient information and cross-contact practices."
-        }
-      />
+      <SEOHead {...ROUTE_SEO["/restaurants/directory"]} />
       <PageHeader
         eyebrow="Restaurant directory"
         title={

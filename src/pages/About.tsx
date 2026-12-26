@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { HeartHandshake, Megaphone, Users, Utensils } from "lucide-react";
 import SEOHead from "@/components/SEOHead";
+import { ROUTE_SEO } from "@/config/seo";
 import { Container, PageHeader, PageLayout, Section } from "@/components/layout";
 import { Button } from "@/components/ui/button";
 
@@ -37,10 +38,7 @@ const COMMITMENTS = [
 
 const About = () => (
   <PageLayout>
-    <SEOHead
-      title="About AllergyVoices"
-      description="AllergyVoices began with one family's search for safe places to eat. It is now a community effort to make dining, shopping, and living with food allergies safer and more inclusive."
-    />
+    <SEOHead {...ROUTE_SEO["/about"]} />
     <PageHeader
       eyebrow="About"
       title="Raising our voices so every menu considers food allergies"

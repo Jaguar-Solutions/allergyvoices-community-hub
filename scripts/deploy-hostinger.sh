@@ -33,6 +33,7 @@ echo ""
 echo "→ Verifying dist/"
 required=(
   "dist/index.html"
+  "dist/_pages/menu-builder.html"
   "dist/.htaccess"
   "dist/sitemap.xml"
   "dist/robots.txt"

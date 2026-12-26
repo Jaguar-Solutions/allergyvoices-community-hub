@@ -1,92 +1,128 @@
-import { useEffect } from 'react';
+import { useEffect } from "react";
+import { useLocation } from "react-router-dom";
+import { canonicalUrl, DEFAULT_SEO, OG_IMAGE, pageTitle } from "@/config/seo";
+
+const DEFAULT_KEYWORDS =
+  "food allergies, food allergy resources, allergen recalls, food allergy research, food allergy families, allergist, anaphylaxis";
 
 interface SEOHeadProps {
   title?: string;
   description?: string;
   keywords?: string;
+  /** A path or address. Defaults to the current page. */
   canonical?: string;
   ogImage?: string;
   ogType?: string;
+  /** Page-specific JSON-LD, added beside the Organization data in index.html. */
   structuredData?: object;
+  noindex?: boolean;
 }
 
-const SEOHead: React.FC<SEOHeadProps> = ({
-  title = "AllergyVoices - Community Hub for Food Allergy Advocacy",
-  description = "Making life with food allergies safer, easier, and more inclusive. Join our community for resources, safe dining guides, and advocacy efforts.",
-  keywords = "food allergies, allergy advocacy, safe dining, allergy-friendly restaurants, food allergy community, allergy resources, allergen management",
+function setMeta(attribute: "name" | "property", key: string, content: string) {
+  let element = document.head.querySelector<HTMLMetaElement>(`meta[${attribute}="${key}"]`);
+  if (!element) {
+    element = document.createElement("meta");
+    element.setAttribute(attribute, key);
+    document.head.appendChild(element);
+  }
+  element.content = content;
+}
+
+interface HeadValues {
+  title: string;
+  description: string;
+  keywords: string;
+  url: string;
+  image: string;
+  type: string;
+  robots: string;
+  jsonLd?: string;
+}
+
+function applyHead(head: HeadValues) {
+  document.title = head.title;
+  setMeta("name", "description", head.description);
+  setMeta("name", "keywords", head.keywords);
+  setMeta("name", "robots", head.robots);
+
+  setMeta("property", "og:type", head.type);
+  setMeta("property", "og:title", head.title);
+  setMeta("property", "og:description", head.description);
+  setMeta("property", "og:image", head.image);
+  setMeta("property", "og:url", head.url);
+  setMeta("property", "og:site_name", "AllergyVoices");
+
+  setMeta("name", "twitter:card", "summary_large_image");
+  setMeta("name", "twitter:title", head.title);
+  setMeta("name", "twitter:description", head.description);
+  setMeta("name", "twitter:image", head.image);
+
+  let link = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+  if (!link) {
+    link = document.createElement("link");
+    link.rel = "canonical";
+    document.head.appendChild(link);
+  }
+  link.href = head.url;
+
+  // Our own script element, so the Organization data in index.html stays.
+  let script = document.head.querySelector<HTMLScriptElement>("script[data-page-jsonld]");
+  if (!head.jsonLd) {
+    script?.remove();
+    return;
+  }
+  if (!script) {
+    script = document.createElement("script");
+    script.type = "application/ld+json";
+    script.dataset.pageJsonld = "";
+    document.head.appendChild(script);
+  }
+  script.textContent = head.jsonLd;
+}
+
+const SEOHead = ({
+  title = DEFAULT_SEO.title,
+  description = DEFAULT_SEO.description,
+  keywords = DEFAULT_KEYWORDS,
   canonical,
-  // Absolute, not relative. Facebook, LinkedIn and iMessage all refuse to
-  // resolve a relative og:image against the page URL, so a shared link showed
-  // no preview image at all.
-  ogImage = "https://allergyvoices.com/og-image.png",
+  ogImage = OG_IMAGE,
   ogType = "website",
-  structuredData
-}) => {
-  const fullTitle = title.includes("AllergyVoices") ? title : `${title} | AllergyVoices`;
-  const canonicalUrl = canonical || window.location.href;
+  structuredData,
+  noindex = false,
+}: SEOHeadProps) => {
+  const { pathname } = useLocation();
+  const url = canonicalUrl(canonical ?? pathname);
+  const jsonLd = structuredData && JSON.stringify(structuredData);
 
   useEffect(() => {
-    // Update document title
-    document.title = fullTitle;
+    applyHead({
+      title: pageTitle(title),
+      description,
+      keywords,
+      url,
+      image: ogImage,
+      type: ogType,
+      robots: noindex ? "noindex, follow" : "index, follow",
+      jsonLd,
+    });
+  }, [title, description, keywords, url, ogImage, ogType, noindex, jsonLd]);
 
-    // Update or create meta tags
-    const updateMetaTag = (name: string, content: string, isProperty = false) => {
-      const attribute = isProperty ? 'property' : 'name';
-      let element = document.querySelector(`meta[${attribute}="${name}"]`) as HTMLMetaElement;
-      
-      if (!element) {
-        element = document.createElement('meta');
-        element.setAttribute(attribute, name);
-        document.head.appendChild(element);
-      }
-      element.content = content;
-    };
-
-    // Basic meta tags
-    updateMetaTag('description', description);
-    updateMetaTag('keywords', keywords);
-    
-    // Open Graph tags
-    updateMetaTag('og:type', ogType, true);
-    updateMetaTag('og:title', fullTitle, true);
-    updateMetaTag('og:description', description, true);
-    updateMetaTag('og:image', ogImage, true);
-    updateMetaTag('og:url', canonicalUrl, true);
-    updateMetaTag('og:site_name', 'AllergyVoices', true);
-    
-    // Twitter tags
-    updateMetaTag('twitter:card', 'summary_large_image');
-    updateMetaTag('twitter:title', fullTitle);
-    updateMetaTag('twitter:description', description);
-    updateMetaTag('twitter:image', ogImage);
-    
-    // Additional SEO tags
-    updateMetaTag('robots', 'index, follow');
-    updateMetaTag('author', 'AllergyVoices');
-
-    // Update canonical link
-    let canonicalLink = document.querySelector('link[rel="canonical"]') as HTMLLinkElement;
-    if (!canonicalLink) {
-      canonicalLink = document.createElement('link');
-      canonicalLink.rel = 'canonical';
-      document.head.appendChild(canonicalLink);
-    }
-    canonicalLink.href = canonicalUrl;
-
-    // Add structured data if provided
-    if (structuredData) {
-      let script = document.querySelector('script[type="application/ld+json"]') as HTMLScriptElement;
-      if (!script) {
-        script = document.createElement('script');
-        script.type = 'application/ld+json';
-        document.head.appendChild(script);
-      }
-      script.textContent = JSON.stringify(structuredData);
-    }
-  }, [fullTitle, description, keywords, canonical, canonicalUrl, ogImage, ogType, structuredData]);
+  // A page without its own SEOHead must not inherit the last one's.
+  useEffect(
+    () => () =>
+      applyHead({
+        title: DEFAULT_SEO.title,
+        description: DEFAULT_SEO.description,
+        keywords: DEFAULT_KEYWORDS,
+        url: canonicalUrl(window.location.pathname),
+        image: OG_IMAGE,
+        type: "website",
+        robots: "index, follow",
+      }),
+    [],
+  );
 
   return null;
 };
 
 export default SEOHead;
-

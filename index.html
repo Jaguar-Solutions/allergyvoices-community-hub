@@ -15,8 +15,12 @@
          currently unreachable), so declare it: without this, a browser in dark
          mode renders form controls and scrollbars dark against light pages. -->
     <meta name="color-scheme" content="light" />
-    <title>Allergy Voices - Every ingredient matters. Every voice counts.</title>
-    <meta name="description" content="Making life with food allergies safer, easier, and more inclusive. Join our community supporting families, teens, and adults with severe food allergies." />
+    <!-- Text and tags below match src/config/seo.ts (a test checks it), and
+         scripts/generate-heads.ts replaces them for the main pages. There is no
+         canonical link here because this file also answers for every route
+         without a head of its own. -->
+    <title>AllergyVoices — Every ingredient matters. Every voice counts.</title>
+    <meta name="description" content="A calm, practical hub for food allergy families. Plain-language medical findings, recalls from official sources, and real-world resources for home, school, dining, and travel." />
     <meta name="author" content="Allergy Voices" />
     
     <!-- Google Fonts -->
@@ -24,14 +28,16 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Inter:opsz,wght@14..32,300..700&display=swap" rel="stylesheet">
 
-    <meta property="og:title" content="Allergy Voices - Every ingredient matters. Every voice counts." />
-    <meta property="og:description" content="Making life with food allergies safer, easier, and more inclusive. Join our community supporting families, teens, and adults with severe food allergies." />
+    <meta property="og:title" content="AllergyVoices — Every ingredient matters. Every voice counts." />
+    <meta property="og:description" content="A calm, practical hub for food allergy families. Plain-language medical findings, recalls from official sources, and real-world resources for home, school, dining, and travel." />
     <meta property="og:type" content="website" />
-    <meta property="og:image" content="/allergy-voices-logo.png" />
+    <meta property="og:image" content="https://allergyvoices.com/og-image.png" />
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@allergyvoices" />
-    <meta name="twitter:image" content="/allergy-voices-logo.png" />
+    <meta name="twitter:title" content="AllergyVoices — Every ingredient matters. Every voice counts." />
+    <meta name="twitter:description" content="A calm, practical hub for food allergy families. Plain-language medical findings, recalls from official sources, and real-world resources for home, school, dining, and travel." />
+    <meta name="twitter:image" content="https://allergyvoices.com/og-image.png" />
 
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-TRF7BCJSJ5"></script>
@@ -40,7 +46,10 @@
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
 
-      gtag('config', 'G-TRF7BCJSJ5');
+      gtag('config', 'G-TRF7BCJSJ5', {
+        allow_google_signals: false,
+        allow_ad_personalization_signals: false,
+      });
     </script>
     <!-- Organization and WebSite, in the served HTML rather than injected by
          React, so a crawler that does not run JavaScript still sees them.

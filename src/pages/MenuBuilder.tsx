@@ -5,6 +5,7 @@ import {
   Sprout,
 } from "lucide-react";
 import SEOHead from "@/components/SEOHead";
+import { ROUTE_SEO } from "@/config/seo";
 import { Container, PageLayout } from "@/components/layout";
 import { MenuNav } from "./MenuNav";
 
@@ -122,11 +123,7 @@ const steps = [
 export default function MenuBuilder() {
   return (
     <PageLayout header={<MenuNav />}>
-      <SEOHead
-        title="MenuBuilder | Interactive Allergen Menus for Restaurants"
-        description="Turn your restaurant’s PDF into an interactive QR menu. Your team confirms ingredients and preparation details. Guests explore allergens on their phones."
-        canonical="https://allergyvoices.com/menu-builder"
-      />
+      <SEOHead {...ROUTE_SEO["/menu-builder"]} />
       <div className="text-[hsl(174_65%_19%)]">
         <section className="bg-[hsl(42_50%_97%)]">
           <Container width="wide" className="grid items-center gap-10 py-12 md:grid-cols-[1.15fr_1fr] lg:gap-16 lg:py-16">
