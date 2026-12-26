@@ -9,13 +9,14 @@
  * listing's publication state.
  *
  * The id it receives is the one `restaurant-submit` replied with: a
- * submission id. (A restaurant id is still accepted, for pages opened before
- * that changed.) When that submission is being held for review because we
- * cannot tell who sent it, the request is logged but the listing's stored
- * choices are left alone, and the reply does not say so.
+ * submission id. (The id of a never-published restaurant is still accepted, for
+ * pages opened before that changed.) When that submission is being held for
+ * review because we cannot tell who sent it, the request is logged but the
+ * listing's stored choices are left alone, and the reply does not say so.
  */
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { checkRateLimit, tooManyRequests } from "../_shared/rate-limit.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -50,68 +51,83 @@ Deno.serve(async (req) => {
     return json({ error: "Invalid request body" }, 400);
   }
 
-  const receivedId = payload.restaurantId;
-  if (typeof receivedId !== "string" || !UUID_RE.test(receivedId)) {
+  if (typeof payload.restaurantId !== "string" || !UUID_RE.test(payload.restaurantId)) {
     return json({ error: "A valid restaurant id is required." }, 400);
   }
+  const receivedId = payload.restaurantId.toLowerCase();
+
+  const limit = await checkRateLimit("restaurant-interests", req, {
+    env: (key) => Deno.env.get(key),
+    fetch: (input, init) => fetch(input, init),
+  });
+  if (!limit.allowed) return tooManyRequests(limit.retryAfter, corsHeaders);
 
   const supabase = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
   const flag = (key: string) => payload[key] === true;
+
+  const lookupFailed = (error: unknown) => {
+    console.error("interest lookup failed", error);
+    return json({ error: "Could not save your request." }, 500);
+  };
+
+  const { data: held, error: heldError } = await supabase
+    .from("restaurant_events")
+    .select("restaurant_id")
+    .eq("event_type", "resubmission_held")
+    .eq("payload->>submission_id", receivedId)
+    .limit(1);
+  if (heldError) return lookupFailed(heldError);
+
+  if (held.length > 0) {
+    const { error } = await supabase.from("restaurant_events").insert({
+      // The primary key then allows one per submission, so repeating this
+      // cannot push the held warning off the admin's Activity list.
+      id: receivedId,
+      restaurant_id: held[0].restaurant_id,
+      event_type: "resources_requested_held",
+      actor_type: "system",
+      note: "Asked for by the sender of a held resubmission. NOT applied.",
+      payload: {
+        submission_id: receivedId,
+        wants_best_practices_guide: flag("wants_best_practices_guide"),
+        wants_menu_help: flag("wants_menu_help"),
+        wants_updates: flag("wants_updates"),
+      },
+    });
+    if (error && error.code !== "23505") {
+      console.error("held interest insert failed", error);
+      return json({ error: "Could not save your request." }, 500);
+    }
+    return json({ ok: true });
+  }
 
   const { data: submission, error: submissionError } = await supabase
     .from("restaurant_submissions")
     .select("restaurant_id")
     .eq("id", receivedId)
     .maybeSingle();
-  if (submissionError) {
-    console.error("submission lookup failed", submissionError);
-    return json({ error: "Could not save your request." }, 500);
-  }
-
-  if (submission) {
-    const { data: held, error: heldError } = await supabase
-      .from("restaurant_events")
-      .select("id")
-      .eq("restaurant_id", submission.restaurant_id)
-      .eq("event_type", "resubmission_held")
-      .eq("payload->>submission_id", receivedId)
-      .limit(1);
-    if (heldError) {
-      console.error("held lookup failed", heldError);
-      return json({ error: "Could not save your request." }, 500);
-    }
-    if (held.length > 0) {
-      const { error } = await supabase.from("restaurant_events").insert({
-        restaurant_id: submission.restaurant_id,
-        event_type: "resources_requested_held",
-        actor_type: "system",
-        note: "Asked for by the sender of a held resubmission. NOT applied.",
-        payload: {
-          submission_id: receivedId,
-          wants_best_practices_guide: flag("wants_best_practices_guide"),
-          wants_menu_help: flag("wants_menu_help"),
-          wants_updates: flag("wants_updates"),
-        },
-      });
-      if (error) {
-        console.error("held interest insert failed", error);
-        return json({ error: "Could not save your request." }, 500);
-      }
-      return json({ ok: true });
-    }
-  }
-  const restaurantId = submission?.restaurant_id ?? receivedId;
+  if (submissionError) return lookupFailed(submissionError);
 
   // The id came from the browser, so confirm it names a real restaurant
   // before writing a row keyed to it.
-  const { data: restaurant } = await supabase
+  const restaurantId = submission?.restaurant_id ?? receivedId;
+  const { data: restaurant, error: restaurantError } = await supabase
     .from("restaurants")
-    .select("id")
+    .select("id, status, published_at, published_submission_id")
     .eq("id", restaurantId)
     .maybeSingle();
+  if (restaurantError) return lookupFailed(restaurantError);
 
   if (!restaurant) {
     return json({ error: "Unknown restaurant." }, 404);
+  }
+
+  // The ids of published listings are public, so knowing one proves nothing.
+  if (
+    !submission &&
+    (restaurant.status === "published" || restaurant.published_at || restaurant.published_submission_id)
+  ) {
+    return json({ ok: true });
   }
 
   const { error } = await supabase.from("restaurant_interests").upsert(
@@ -131,6 +147,8 @@ Deno.serve(async (req) => {
   }
 
   await supabase.from("restaurant_events").insert({
+    // One log entry per submission, as above. The choices themselves are saved.
+    ...(submission ? { id: receivedId } : {}),
     restaurant_id: restaurantId,
     event_type: "resources_requested",
     actor_type: "system",

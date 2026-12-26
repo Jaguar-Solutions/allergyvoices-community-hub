@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 
 vi.mock("https://esm.sh/@supabase/supabase-js@2.45.0", async () => await import("@supabase/supabase-js"));
 
-const ID = "22222222-2222-4222-8222-222222222222";
+const ID = "2222abcd-2222-4222-8222-222222222222";
 const env: Record<string, string> = {
   SUPABASE_URL: "https://project.test", SUPABASE_SERVICE_ROLE_KEY: "service-secret",
   RESEND_API_KEY: "key", PROGRAM_ADMIN_EMAIL: "team@example.com",
@@ -88,18 +88,27 @@ describe("restaurant-submit", () => {
     expect(Object.fromEntries(update.url.searchParams)).toMatchObject({
       id: "eq.listing-1", status: "neq.published", published_at: "is.null", published_submission_id: "is.null",
     });
-    expect(fn.writes().map((c) => c.table)).toEqual(["restaurants", "restaurant_events", "restaurant_submissions"]);
+    expect(fn.writes().map((c) => c.table)).toEqual(["restaurants", "restaurant_events"]);
   });
-  it("only adds an event and a version when the email differs", async () => {
+  it("only adds an event when the email differs", async () => {
     const fn = await load("restaurant-submit", (c) =>
       c.table === "restaurants" ? [[listing]]
         : c.table === "restaurant_contacts" ? [[{ manager_email: "real@example.com" }]] : undefined);
     const reply = await fn.post(survey);
     expect(reply.body).toEqual({ ok: true, id: expect.stringMatching(/^[0-9a-f-]{36}$/) });
-    expect(fn.writes().map((c) => `${c.method} ${c.table}`)).toEqual([
-      "POST restaurant_events", "POST restaurant_submissions",
-    ]);
-    expect(fn.writes()[1].body).toMatchObject({ id: reply.body.id, source: "web_form" });
+    expect(fn.writes().map((c) => `${c.method} ${c.table}`)).toEqual(["POST restaurant_events"]);
+    expect(fn.writes()[0].body).toMatchObject({
+      event_type: "resubmission_held", payload: { submission_id: reply.body.id, answers: survey.answers },
+    });
+  });
+  it("recognises a replay of a held submission", async () => {
+    const fn = await load("restaurant-submit", (c) =>
+      c.table === "restaurant_events" ? [[{ payload: { submission_id: "receipt-9" } }]] : undefined);
+    expect(await fn.post({ ...survey, clientSubmissionId: ID })).toEqual({ status: 200, body: { ok: true, id: "receipt-9" } });
+    expect(Object.fromEntries(fn.calls.find((c) => c.table === "restaurant_events")!.url.searchParams)).toMatchObject({
+      event_type: "eq.resubmission_held", "payload->>client_submission_id": `eq.${ID}`,
+    });
+    expect(fn.calls.every((c) => c.method === "GET")).toBe(true);
   });
   it("still stores surveys when the limiter is not installed", async () => {
     const fn = await load("restaurant-submit", (c) =>
@@ -117,20 +126,55 @@ describe("restaurant-interests", () => {
         : c.table === "restaurant_submissions" ? [[{ restaurant_id: "listing-1" }]]
         : c.table === "restaurants" ? [[{ id: "listing-1" }]] : undefined);
     expect(await fn.post(choice)).toEqual({ status: 200, body: { ok: true } });
+    // One log entry per submission here too, so repeats cannot bury a held warning.
+    expect(fn.writes()[1]).toMatchObject({ table: "restaurant_events", body: { id: ID } });
     expect(fn.writes()[0]).toMatchObject({ table: "restaurant_interests", body: { restaurant_id: "listing-1", wants_updates: true } });
   });
   it("answers the same for a held submission but leaves the listing's choices alone", async () => {
     const fn = await load("restaurant-interests", (c) =>
       c.method !== "GET" ? undefined
-        : c.table === "restaurant_submissions" ? [[{ restaurant_id: "listing-1" }]]
-        : c.table === "restaurant_events" ? [[{ id: "event-1" }]] : undefined);
+        : c.table === "restaurant_events" ? [[{ restaurant_id: "listing-1" }]] : undefined);
     expect(await fn.post(choice)).toEqual({ status: 200, body: { ok: true } });
-    expect(fn.writes().map((c) => c.table)).toEqual(["restaurant_events"]);
+    expect(fn.writes()).toHaveLength(1);
+    // The submission's own id as the event's primary key allows only one.
+    expect(fn.writes()[0]).toMatchObject({
+      table: "restaurant_events", body: { id: ID, restaurant_id: "listing-1", event_type: "resources_requested_held" },
+    });
     expect(fn.calls.find((c) => c.table === "restaurant_events")!.url.searchParams.get("payload->>submission_id")).toBe(`eq.${ID}`);
   });
-  it("still accepts a restaurant id", async () => {
+  it("looks ids up in lower case, as they are stored", async () => {
+    const fn = await load("restaurant-interests", () => undefined);
+    await fn.post({ ...choice, restaurantId: ID.toUpperCase() });
+    expect(fn.calls.find((c) => c.table === "restaurant_events")!.url.searchParams.get("payload->>submission_id")).toBe(`eq.${ID}`);
+    const submit = await load("restaurant-submit", () => undefined);
+    await submit.post({ ...survey, clientSubmissionId: ID.toUpperCase() });
+    expect(submit.calls.find((c) => c.table === "restaurant_events")!.url.searchParams.get("payload->>client_submission_id")).toBe(`eq.${ID}`);
+  });
+  it("answers the same when a held submission's choices are already recorded", async () => {
     const fn = await load("restaurant-interests", (c) =>
-      c.method === "GET" && c.table === "restaurants" ? [[{ id: ID }]] : undefined);
+      c.table !== "restaurant_events" ? undefined
+        : c.method === "GET" ? [[{ restaurant_id: "listing-1" }]] : [{ code: "23505", message: "duplicate key" }, 409]);
+    expect(await fn.post(choice)).toEqual({ status: 200, body: { ok: true } });
+  });
+  it.each([
+    [{ status: "published", published_at: "2026-02-01", published_submission_id: "s" }],
+    [{ status: "hidden", published_at: "2026-02-01", published_submission_id: null }],
+  ])("writes nothing for the public id of a listing that was ever published %#", async (state) => {
+    const fn = await load("restaurant-interests", (c) =>
+      c.method === "GET" && c.table === "restaurants" ? [[{ id: ID, ...state }]] : undefined);
+    expect(await fn.post(choice)).toEqual({ status: 200, body: { ok: true } });
+    expect(fn.writes()).toHaveLength(0);
+  });
+  it("is rate limited", async () => {
+    const fn = await load("restaurant-interests", (c) =>
+      c.table === "check_form_rate_limit" ? [[{ allowed: false, retry_after: 60 }]] : undefined);
+    expect((await fn.post(choice)).status).toBe(429);
+    expect(fn.calls.map((c) => c.body?.p_form)).toEqual(["restaurant-interests"]);
+  });
+  it("still accepts the id of a never-published listing", async () => {
+    const fn = await load("restaurant-interests", (c) =>
+      c.method === "GET" && c.table === "restaurants"
+        ? [[{ id: ID, status: "submitted", published_at: null, published_submission_id: null }]] : undefined);
     expect((await fn.post(choice)).status).toBe(200);
     expect(fn.writes()[0].body).toMatchObject({ restaurant_id: ID });
   });
