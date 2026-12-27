@@ -8,7 +8,7 @@
 - [x] Code review: price wording on the older restaurant pages, privacy policy, reply address, subject and error logging corrected; approved.
 - [x] Test emails arrived in the team mailbox (owner, 2026-12-25).
 - [x] Owner approved publishing the pages (2026-12-25).
-- [x] Rate limiting for the public form functions, with tests for the handlers (branch review/phase1-readiness; the migration is not applied and the functions are not deployed, see docs/RELEASE_2026-12-26.md).
+- [x] Rate limiting for the public form functions, with tests for the handlers (branch review/phase1-readiness; migration applied by the owner and the four functions deployed on 2026-12-27; the live limit answered 429 on the sixth request, also with forged addresses).
 
 ## Public site review · 2026-12-25
 
@@ -24,7 +24,8 @@
 - [x] Search: page titles and descriptions in the HTML, one address per page, 292 dead recall addresses out of the sitemap.
 - [x] Paid offer kept off pages families browse. Privacy policy matches what the site does.
 - [x] Repeat survey submissions can no longer overwrite a listing. They are held for review.
-- [ ] Release, in this order: functions and migration (docs/RELEASE_2026-12-26.md), then the website.
+- [x] Release the form migration and functions (2026-12-27). A repeat survey submission was not tried on the live site.
+- [ ] Release the website.
 - [ ] Copy newsletter signups to MailerLite, or confirm that it is done by hand.
 - [ ] Turn off "Page changes based on browser history events" in GA4 if page views are counted twice.
 - [ ] Later: load recalls separately from the main bundle, a page per recall, a real 404 status, an admin page for held changes, deploy checks beyond the homepage.
