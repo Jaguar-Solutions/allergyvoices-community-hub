@@ -33,6 +33,7 @@ function errorKind(error: unknown): FormErrorKind {
 
 export default function MenuGetStarted() {
   const [status, setStatus] = useState<"ready" | "sending" | "sent" | FormErrorKind>("ready");
+  const [confirmationSent, setConfirmationSent] = useState(false);
   const started = useRef(Date.now());
   const typing = useRef(false);
   const failure = useRef<HTMLParagraphElement>(null);
@@ -49,6 +50,7 @@ export default function MenuGetStarted() {
       if (error) throw error;
       // A reply without "ok" is not a confirmation.
       if (!data?.ok) throw { context: { status: 502 } };
+      setConfirmationSent(data.confirmationSent === true);
       setStatus("sent");
       track("mb_form_sent");
       requestAnimationFrame(() => confirmation.current?.focus());
@@ -76,6 +78,7 @@ export default function MenuGetStarted() {
             <CheckCircle2 aria-hidden size={40} className="text-teal-700"/>
             <h2 tabIndex={-1} ref={confirmation} className="my-4 font-serif text-3xl font-bold">Request sent</h2>
             <p>We’ll follow up by email. If you have a menu PDF, you can attach it to your reply.</p>
+            {confirmationSent && <p className="mt-3">We’ve also sent a confirmation to your email. Check your spam folder if you don’t see it.</p>}
           </div> : <form onSubmit={submit} className="space-y-4" onInput={() => {
             if (typing.current) return;
             typing.current = true;

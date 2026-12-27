@@ -29,7 +29,7 @@ describe("menu-builder-request handler", () => {
     const { handle, send } = setup();
     const response = await handle(post());
     expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({ ok: true });
+    expect(await response.json()).toEqual({ ok: true, confirmationSent: true });
     expect(response.headers.get("Access-Control-Allow-Origin")).toBe("*");
     const [url, init] = send.mock.calls[0];
     expect(url).toBe("https://api.resend.com/emails");

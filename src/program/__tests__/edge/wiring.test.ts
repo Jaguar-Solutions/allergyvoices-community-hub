@@ -205,12 +205,12 @@ describe("city-request", () => {
 });
 
 describe("menu-builder-request", () => {
-  it("counts the attempt, then sends", async () => {
+  it("counts the attempt once, then sends both emails", async () => {
     const fn = await load("menu-builder-request", () => undefined);
     const reply = await fn.post({
       restaurant: "Corner Cafe", city: "Cary", contact: "Jamie", email: "a@example.com", elapsedMs: 5000,
     });
-    expect(reply).toEqual({ status: 200, body: { ok: true } });
-    expect(fn.calls.map((c) => c.table)).toEqual(["check_form_rate_limit", "email"]);
+    expect(reply).toEqual({ status: 200, body: { ok: true, confirmationSent: true } });
+    expect(fn.calls.map((c) => c.table)).toEqual(["check_form_rate_limit", "email", "email"]);
   });
 });

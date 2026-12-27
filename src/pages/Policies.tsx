@@ -18,7 +18,7 @@ import { Disclaimer } from "@/components/layout";
  * intentions, not as commitments, because no deletion job exists yet.
  */
 
-const UPDATED = "December 25, 2026";
+const UPDATED = "December 27, 2026";
 
 interface Doc {
   slug: string;
@@ -40,7 +40,7 @@ const DOCS: Doc[] = [
           "**Newsletter signups.** Your email address, and nothing else, when you join from the homepage or tick the box on a form.",
           "**Restaurant survey submissions.** Business details about a restaurant — name, address, phone, website, cuisine — together with its answers about allergy practices. Separately, a private contact name, position and email for the person who filled it in.",
           "**City and ambassador requests.** Your name, email, city and state, and anything you write in the message field.",
-          "**MenuBuilder setup requests.** Restaurant name, city and state, your name and email, and a phone number and website or menu link if you give them. If you arrived through one of our own links or adverts, the campaign labels in its address (such as \"utm_source=postcard\") are sent with the request, so we know what brought you. The request reaches our team by email.",
+          "**MenuBuilder setup requests.** Restaurant name, city and state, your name and email, and a phone number and website or menu link if you give them. If you arrived through one of our own links or adverts, the campaign labels in its address (such as \"utm_source=postcard\") are sent with the request, so we know what brought you. The request reaches our team by email, and we send a confirmation to the address you give.",
           "**Visits.** Google Analytics runs on every page. It uses cookies and records the pages you view, including pages about a particular allergen, along with details such as your browser, device and approximate location. On the MenuBuilder pages it also records that someone used the sample menu, opened the demo, or started, sent or had a problem sending the setup form. We do not send it what you type or which allergens you choose. We have turned off Google signals and ad personalization, and we do not run adverts on this site.",
           "**On your own device.** An unfinished restaurant survey, and any survey waiting for a connection, is kept in your browser until it is sent or you clear it. Campaign labels are kept until you close the tab.",
           "**Server logs.** Our host records standard web server logs. When you send one of our forms, we turn your network address into a scrambled code to limit repeated submissions. We do not store the address itself with it.",
@@ -59,7 +59,7 @@ const DOCS: Doc[] = [
         body: [
           "These services store or send what you give us:",
           "**Supabase** hosts our database, including newsletter signups, and runs the functions that process form submissions.",
-          "**Resend** delivers transactional email — survey confirmations, listing updates and improvement reports — and sends MenuBuilder setup requests and city requests to our team.",
+          "**Resend** delivers transactional email — survey confirmations, listing updates and improvement reports — and sends MenuBuilder setup requests and city requests to our team. It also sends the confirmation of a MenuBuilder setup request.",
           "**MailerLite** receives your email address if you ask to join the email list on the city request form.",
           "**Hostinger** serves the website.",
           "Your browser also contacts these services directly, so each receives your IP address and basic browser details:",
