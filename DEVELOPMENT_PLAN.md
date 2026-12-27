@@ -26,7 +26,7 @@
 - [x] Repeat survey submissions can no longer overwrite a listing. They are held for review.
 - [x] Release the form migration and functions (2026-12-27). A repeat survey submission was not tried on the live site.
 - [ ] Release the website.
-- [ ] Confirmation email to the restaurant after a MenuBuilder setup request (branch feat/request-confirmation-email; built and tested, waiting for the owner's approval to deploy the function and the website).
+- [ ] Confirmation email to the restaurant after a MenuBuilder setup request (branch feat/request-confirmation-email; owner approved deploying the function and the website on 2026-12-27).
 - [ ] Copy newsletter signups to MailerLite, or confirm that it is done by hand.
 - [ ] Turn off "Page changes based on browser history events" in GA4 if page views are counted twice.
 - [ ] Later: load recalls separately from the main bundle, a page per recall, a real 404 status, an admin page for held changes, deploy checks beyond the homepage.

@@ -28,15 +28,18 @@ export function formatRequest(value: unknown): SetupRequest | null {
 }
 
 /**
- * Whether a name could put a link in the confirmation. Anyone can type someone
- * else's address into the form, so the email must not carry their links. It
- * errs on the side of refusing: "St.John" only costs a neutral greeting.
+ * Whether a name could put a link or a phone number in the confirmation. Anyone
+ * can type someone else's address into the form, so the email must not carry
+ * their links or numbers. It errs on the side of refusing: "St.John" only costs
+ * a neutral greeting.
  */
-function mayContainLink(name: string): boolean {
+function mayCarrySpam(name: string): boolean {
   // Control characters, line separators and text-direction overrides can disguise one.
   if (/[\p{Cc}\u2028\u2029\u202a-\u202e\u2066-\u2069]/u.test(name)) return true;
   // Read it as a mail app would: full-width forms as plain ones, invisible characters gone.
   const plain = name.normalize("NFKC").replace(/[\p{Cf}\p{Variation_Selector}]/gu, "").replace(/\u3002/g, ".");
+  // Seven digits, however they are spaced, are enough for a phone number.
+  if ((plain.match(/\p{Nd}/gu)?.length ?? 0) >= 7) return true;
   return /\/\/|www\.|\b(?:https?|ftp|mailto|tel|sms):|\S@\S|\.[\p{L}\p{M}]{2,}|\d+\.\d+\.\d+\.\d+/iu.test(plain);
 }
 
@@ -53,9 +56,9 @@ export const CONFIRMATION_SUBJECT = "We received your MenuBuilder request";
 
 /** Plain text. The contact and restaurant names are the only form values in it. */
 export function confirmationText({ contact, restaurant }: Pick<SetupRequest, "contact" | "restaurant">): string {
-  return `${mayContainLink(contact) ? "Hi," : `Hi ${contact},`}
+  return `${mayCarrySpam(contact) ? "Hi," : `Hi ${contact},`}
 
-Thanks for your interest in MenuBuilder for ${mayContainLink(restaurant) ? "your restaurant" : restaurant}. A member of our team will reply by email.
+Thanks for your interest in MenuBuilder for ${mayCarrySpam(restaurant) ? "your restaurant" : restaurant}. A member of our team will reply by email.
 
 To help us get started, reply with your menu as a PDF, photo or link.
 

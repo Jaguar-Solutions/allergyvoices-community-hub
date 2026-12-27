@@ -57,7 +57,7 @@ describe("MenuBuilder confirmation text", () => {
     expect(confirmationText({ contact, restaurant: "Corner Cafe" })).toBe(CONFIRMATION.replace("Jamie", contact));
   });
   it.each([
-    "P.F. Chang's", "Café Olé", "Cafe @ Main", "Bar 24/7", "No.1 Kitchen", "Joe's Co.", "Salt & Pepper: A Bistro",
+    "P.F. Chang's", "Café Olé", "Cafe @ Main", "Bar 24/7", "Route 66 Diner 1950", "Studio 54", "No.1 Kitchen", "Joe's Co.", "Salt & Pepper: A Bistro",
   ])("names the restaurant %s", restaurant => {
     expect(confirmationText({ contact: "Jamie", restaurant })).toBe(CONFIRMATION.replace("Corner Cafe", restaurant));
   });
@@ -65,6 +65,7 @@ describe("MenuBuilder confirmation text", () => {
     "https://spam.test/x", "HTTP://SPAM", "www.spam", "spam.com", "Win now SPAM.CO/prize", "spam .com",
     "//spam", "mailto:me", "me@spam.test", "me@spam", "192.0.2.7/x", "пример.рф", "उदाहरण.भारत", "xn--e1a.xn--p1ai",
     "spam．com", "spam。com", "me＠spam", "spam\u200b.com", "spam.\u200bcom", "spam.c\u00adom",
+    "Call 1-800-555-0199", "Win! +1 (800) 555 0199", "text 555.0199", "5 5 5 0 1 9 9", "８００５５５０１９９",
     "moc.maps\u202e", "a\u2028b", "a\u0085b", "a\tb",
   ])("uses neutral wording instead of %j", name => {
     expect(confirmationText({ contact: name, restaurant: name }))
