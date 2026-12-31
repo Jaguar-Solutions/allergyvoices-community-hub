@@ -24,19 +24,29 @@ export function useAdminSession(): AdminSession {
 
   useEffect(() => {
     let cancelled = false;
+    // The user whose role is already known.
+    let known: string | null = null;
 
     const resolve = async (session: Session | null) => {
       if (!session) {
+        known = null;
         if (!cancelled) setState({ loading: false, session: null, isAdmin: false });
         return;
       }
       const isAdmin = await currentUserIsAdmin();
+      known = isAdmin ? session.user.id : null;
       if (!cancelled) setState({ loading: false, session, isAdmin });
     };
 
     supabase.auth.getSession().then(({ data }) => resolve(data.session));
 
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      // Supabase announces the same sign-in again each time the tab is shown. Going back
+      // to "loading" would remove the page, with everything typed or ticked on it.
+      if (session && session.user.id === known) {
+        setState((s) => ({ ...s, session }));
+        return;
+      }
       setState((s) => ({ ...s, loading: true }));
       resolve(session);
     });
