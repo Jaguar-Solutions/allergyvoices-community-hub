@@ -63,6 +63,10 @@ export default {
           // never clears 4.5:1 at its default lightness.
           strong: "hsl(var(--destructive-strong))",
         },
+        warning: {
+          DEFAULT: "hsl(var(--warning))",
+          foreground: "hsl(var(--warning-foreground))",
+        },
         muted: {
           DEFAULT: "hsl(var(--muted))",
           foreground: "hsl(var(--muted-foreground))",

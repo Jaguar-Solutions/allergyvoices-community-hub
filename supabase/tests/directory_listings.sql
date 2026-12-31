@@ -1,4 +1,5 @@
--- Checks the rules in migrations/20261231000000_directory_listings.sql.
+-- Checks the rules in migrations/20261231000000_directory_listings.sql and
+-- migrations/20261231010000_directory_review_reasons.sql.
 -- Run on a throwaway database only, never on the live project. It needs the
 -- roles, auth.uid() and has_role() that Supabase and the earlier migrations
 -- provide, one admin (…a1) and one ordinary user (…b2). Ends with a rollback.
@@ -45,6 +46,18 @@ SELECT pg_temp.is((SELECT status FROM public.directory_listings WHERE metro = 't
 
 SELECT pg_temp.is((public.import_directory_listings('testville', jsonb_build_array(pg_temp.item('ann'), pg_temp.item('bob'), pg_temp.item('dan')))->>'missing')::int, 1, 'a missing row is counted');
 SELECT pg_temp.is((SELECT in_latest_import::text || ' ' || status FROM public.directory_listings WHERE metro = 'testville' AND id = 'cat'), 'false rejected', 'and kept with its review');
+SELECT pg_temp.is((SELECT review_reasons FROM public.directory_listings WHERE metro = 'testville' AND id = 'ann'), NULL::text[], 'a file without reasons counts as not assessed');
+SELECT public.import_directory_listings('testville', jsonb_build_array(pg_temp.item('ann') || '{"reasons":[]}', pg_temp.item('bob') || '{"reasons":["random","own-claim"]}', pg_temp.item('dan') || '{"reasons":"none"}'));
+SELECT pg_temp.is((SELECT string_agg(id || ' ' || coalesce(review_reasons::text, 'null'), ', ' ORDER BY id) FROM public.directory_listings WHERE metro = 'testville' AND in_latest_import),
+  'ann {}, bob {random,own-claim}, dan null', 'reasons are stored, and a malformed one counts as not assessed');
+UPDATE public.directory_listings SET status = 'needs_fix', note = 'milk missing' WHERE metro = 'testville' AND id = 'bob';
+SELECT public.import_directory_listings('testville', jsonb_build_array(pg_temp.item('ann') || '{"reasons":["random"]}', pg_temp.item('bob') || '{"reasons":[]}', pg_temp.item('dan') || '{"reasons":[]}'));
+SELECT pg_temp.is((SELECT string_agg(id || ' ' || review_reasons::text, ', ' ORDER BY id) FROM public.directory_listings WHERE metro = 'testville' AND in_latest_import),
+  'ann {random}, bob {random}, dan {}', 'a random check that found a problem stays one after an import');
+UPDATE public.directory_listings SET status = 'approved', note = NULL WHERE metro = 'testville' AND id = 'bob';
+SELECT public.import_directory_listings('testville', jsonb_build_array(pg_temp.item('ann') || '{"reasons":[]}', pg_temp.item('bob') || '{"reasons":[]}', pg_temp.item('dan') || '{"reasons":[]}'));
+SELECT pg_temp.is((SELECT string_agg(id || ' ' || review_reasons::text, ', ' ORDER BY id) FROM public.directory_listings WHERE metro = 'testville' AND in_latest_import),
+  'ann {random}, bob {}, dan {}', 'and ends once a person approves it');
 SELECT public.import_directory_listings('bigtown', (SELECT jsonb_agg(pg_temp.item('r' || n)) FROM generate_series(1, 12) n));
 SELECT pg_temp.fails($q$SELECT public.import_directory_listings('bigtown', jsonb_build_array(pg_temp.item('r1')))$q$, 'missing 11 of the 12', 'a file that lost most rows is refused');
 SELECT pg_temp.is((SELECT count(*)::int FROM public.directory_listings WHERE metro = 'bigtown' AND in_latest_import), 12, 'and changes nothing');

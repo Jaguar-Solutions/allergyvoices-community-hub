@@ -17,7 +17,7 @@ import { BUSINESS_TYPES, RESOURCE_TYPES, type PublicLocation, type PublicResourc
 import { fetchDirectory, reviewListing } from "@/program/directory-api";
 import { drafts, lastViewed } from "@/program/directory-session";
 import {
-  allergenCheck, isLocal, isWebLink, nextToReview, progress, REVIEW_LABELS, type DirectoryRow, type Evidence, type ReviewStatus,
+  addressesConfirmed, allergenCheck, isWebLink, nextToReview, progress, REASONS, REVIEW_LABELS, shortReasons, stateOf, type DirectoryRow, type Evidence, type Reason, type ReviewStatus,
 } from "@/program/directory-review";
 
 const pathTo = (row: Pick<DirectoryRow, "metro" | "id">) => `/admin/directory/${row.metro}/${row.id}`;
@@ -82,7 +82,7 @@ function Review({ row, rows, problem, onProblem, onDecided }: {
   const [note, setNoteText] = useState(drafts.get(draftKey) ?? "");
   const setNote = (text: string) => { setNoteText(text); drafts.set(draftKey, text); };
   const [looked, setLooked] = useState(false);
-  const done = progress(rows.filter((r) => isLocal(r) === isLocal(row)));
+  const done = progress(rows);
   const next = nextToReview(rows, row);
   const mustLook = listing.resources.some((r) => allergenCheck(r).notRecorded.length > 0);
   const unopened = listing.resources.filter((r) => !opened.includes(r.url)).length;
@@ -124,16 +124,27 @@ function Review({ row, rows, problem, onProblem, onDecided }: {
   return (
     <>
       <p className="mb-2 font-inter text-sm text-muted-foreground">
-        {done.decided} of {done.total} {isLocal(row) ? "local restaurants" : "national chains"} reviewed
+        {done.left === 0 ? "Nothing is left for you to check" : `${done.left} ${done.left === 1 ? "restaurant" : "restaurants"} left for you to check`}
       </p>
       <div className="flex flex-wrap items-center gap-3">
         <h1 ref={heading} tabIndex={-1} className="font-poppins text-2xl font-bold text-foreground outline-none md:text-3xl">{row.name}</h1>
-        <ReviewBadge status={row.status} />
+        <ReviewBadge state={stateOf(row)} />
       </div>
       <p className="mt-1 font-inter text-muted-foreground">
         {listing.cuisine} · {BUSINESS_TYPES[listing.businessType]} · <OutLink href={listing.website}>Website</OutLink>
       </p>
 
+      {row.status === "pending" && shortReasons(row) && (
+        <div className="mt-4 font-inter text-sm text-foreground">
+          <p className="font-medium">Why this needs you</p>
+          <ul className="mt-1 list-disc pl-5">
+            {(row.review_reasons ?? []).map((r) => <li key={r}>{REASONS[r as Reason] ?? r}</li>)}
+            {row.review_reasons?.length === 0 && <li>{shortReasons(row)}.</li>}
+            {row.review_reasons === null && <li>It has not been through the automatic checks yet. Import the newest file.</li>}
+          </ul>
+        </div>
+      )}
+      {!addressesConfirmed(listing) && <Notice>Some addresses are not confirmed on the restaurant's own website yet, so it will not be published.</Notice>}
       {row.approval_lapsed && row.status === "pending" && (
         <Notice>You approved this before, but its details have changed since. It will not be published until you approve it again.</Notice>
       )}

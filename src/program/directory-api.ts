@@ -4,7 +4,7 @@ import type { Json } from "@/integrations/supabase/types";
 import type { DirectoryRow, ImportFile, ReviewStatus } from "./directory-review";
 
 const COLUMNS =
-  "metro, id, name, business_type, listing, evidence, content_version, in_latest_import, status, note, reviewed_at, approval_lapsed";
+  "metro, id, name, business_type, listing, evidence, content_version, in_latest_import, status, note, review_reasons, reviewed_at, approval_lapsed";
 const PAGE = 500;
 
 export async function fetchDirectory(metro: string): Promise<DirectoryRow[]> {

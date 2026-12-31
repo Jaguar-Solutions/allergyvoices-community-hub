@@ -110,6 +110,8 @@ export interface Observation {
   namedButMissing?: string[];
   /** Which of crossContact and cardQuote were still on the page. */
   wordingFound?: string[];
+  /** Set when the site did not answer later. The rest is from the last good check. */
+  lastFailure?: { on: string; link: string };
 }
 
 export interface Geocode {
@@ -247,8 +249,10 @@ function publicLocation(l: Location, geo?: Geocode): PublicLocation {
     street: l.street,
     city: l.city,
     zip: (!official && exact && geo.zip) || l.zip || geo?.zip || null,
-    lat: (exact ? geo.lat : undefined) ?? l.lat ?? geo?.lat ?? null,
-    lon: (exact ? geo.lon : undefined) ?? l.lon ?? geo?.lon ?? null,
+    // Census positions only. Those in locations.json come from OpenStreetMap, whose license
+    // could require us to share the whole list.
+    lat: geo?.lat ?? null,
+    lon: geo?.lon ?? null,
     addressFrom: official ? "restaurant website" : l.sources.includes("openstreetmap") ? "OpenStreetMap" : "other listing",
   };
 }
@@ -314,7 +318,7 @@ const MAJOR = ["milk", "egg", "peanut", "tree nut", "fish", "shellfish", "wheat"
 export function whatYouWillFind({ resources }: Pick<PublicListing, "resources">): string[] {
   const real = resources.filter((r) => r.type !== "dietary-labels");
   const facts = [...new Set(real.map((r) => RESOURCE_TYPES[r.type].badge as string))];
-  if (real.some((r) => RESOURCE_TYPES[r.type].tier === 0 && !r.scope && MAJOR.every((a) => r.allergensNamed.includes(a)))) facts.push("Covers all 9 major allergens");
+  if (real.some((r) => RESOURCE_TYPES[r.type].tier === 0 && !r.scope && !r.gap && MAJOR.every((a) => r.allergensNamed.includes(a)))) facts.push("Covers all 9 major allergens");
   if (real.some((r) => r.mentionsCrossContact)) facts.push("Mentions cross-contact");
   return facts;
 }
@@ -415,8 +419,15 @@ export function placeCenter(listings: PublicListing[], place: string): [number, 
   return [mean((l) => l.lat!), mean((l) => l.lon!)];
 }
 
-function inPlace(l: PublicLocation, place: string): boolean {
-  if (!place.trim()) return true;
+/** "Cary or Apex", "Raleigh/Durham" and "Raleigh, Durham" match either one. */
+const inPlace = (l: PublicLocation, place: string) => {
+  const typed = place.replace(/[,\s]+(?:usa|u\.s\.a?\.)\s*$/i, "").replace(/,\s*(?:n\.?\s?c\.?|north carolina)\s*$/i, "");
+  // With a number it is an address or a ZIP, where commas do not separate cities.
+  const parts = typed.split(/\d/.test(typed) ? /\s+(?:or|and)\s+|[/&;]/i : /\s+(?:or|and)\s+|[/&;,-]/i).filter((p) => p.trim());
+  return !parts.length || parts.some((p) => inOnePlace(l, p));
+};
+
+function inOnePlace(l: PublicLocation, place: string): boolean {
   // "Cary, NC 27513-1234" and "275131234" both mean 27513.
   const zip = place.match(/\b(\d{5})(?:-?\d{4})?\b/);
   if (zip) return l.zip === zip[1];
@@ -426,6 +437,16 @@ function inPlace(l: PublicLocation, place: string): boolean {
   if (/^\d+$/.test(q)) return (l.zip ?? "").startsWith(q);
   const city = normalizeName(q);
   return city !== "" && normalizeName(l.city).startsWith(city);
+}
+
+const FILLER = new Set(["food", "foods", "restaurant", "restaurants", "place", "places", "near", "me"]);
+
+/** Every word must match, in any order. "Thai food" means "Thai". */
+function matchesName(l: PublicListing, typed: string): boolean {
+  const text = normalizeName(`${l.name} ${l.cuisine}`);
+  if (text.includes(normalizeName(typed))) return true;
+  const words = typed.toLowerCase().split(/\s+/).filter((w) => !FILLER.has(w)).map(normalizeName).filter(Boolean);
+  return words.length > 0 && words.every((w) => text.includes(w));
 }
 
 /**
@@ -443,7 +464,7 @@ export function search(listings: PublicListing[], query: Query): Result[] {
   for (const listing of listings) {
     if (query.localOnly && listing.businessType === "national") continue;
     if (query.name.trim() && !wantedName) continue;
-    if (wantedName && !normalizeName(`${listing.name} ${listing.cuisine}`).includes(wantedName)) continue;
+    if (wantedName && !matchesName(listing, query.name)) continue;
     const lead = listing.resources[0];
     const found = coverage(listing, query.allergens);
     const matching = listing.locations

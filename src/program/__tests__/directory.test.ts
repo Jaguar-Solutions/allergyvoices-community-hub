@@ -130,6 +130,17 @@ describe("search", () => {
     for (const typed of ["!!!", "<>", "Boston"]) expect(search(l, query({ place: typed })), typed).toEqual([]);
     expect(search(l, query({ name: "!!!" }))).toEqual([]);
   });
+  it("matches either of two places, and every word of a name", () => {
+    const l = [listing("Bangkok House", { cuisine: "Thai" }), listing("Olive", { cuisine: "Italian" })];
+    for (const both of ["Raleigh/Cary", "Cary, Raleigh", "Cary-Raleigh, NC"]) expect(search(l, query({ place: both })), both).toHaveLength(2);
+    expect(search(l, query({ place: "Boston or Cary, NC" }))).toHaveLength(2);
+    expect(search(l, query({ place: "Boston or Raleigh" }))).toEqual([]);
+    const named = (name: string) => search(l, query({ name })).map((r) => r.listing.id);
+    expect(named("thai food")).toEqual(["Bangkok House"]);
+    expect(named("thai bangkok")).toEqual(["Bangkok House"]);
+    expect(named("thai pizza")).toEqual([]);
+    expect(named("food")).toEqual([]);
+  });
   it("puts detailed sources first and ignores business type", () => {
     const l = [listing("policy", { resources: [policy] }), listing("chain", { businessType: "national" }), listing("local")];
     expect(search(l, query()).map((r) => r.listing.id)).toEqual(["chain", "local", "policy"]);
@@ -160,6 +171,7 @@ describe("what you'll find", () => {
     expect(facts({ allergensNamed: all })).toEqual(["Allergen guide", "Covers all 9 major allergens"]);
     expect(facts({ allergensNamed: all.slice(1) })).toEqual(["Allergen guide"]);
     expect(facts({ allergensNamed: all, scope: "Catering only" })).toEqual(["Allergen guide"]);
+    expect(facts({ allergensNamed: all, gap: "Some blanks are not reliable." })).toEqual(["Allergen guide"]);
   });
   it("shows copied wording only while it is still on the page", () => {
     const words = { crossContact: "shared fryer", cardQuote: "Please tell us." };

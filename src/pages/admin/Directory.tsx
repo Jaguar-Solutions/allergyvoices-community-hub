@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Download, Upload } from "lucide-react";
@@ -18,7 +18,7 @@ import { BUSINESS_TYPES, type BusinessType } from "@/program/directory";
 import { fetchDirectory, importDirectory } from "@/program/directory-api";
 import { lastViewed } from "@/program/directory-session";
 import {
-  approvedListings, isLocal, isMetro, METROS, parseImportFile, progress, REVIEW_LABELS, searchable, type DirectoryRow, type ReviewStatus,
+  isMetro, METROS, parseImportFile, progress, publishable, publishBlocker, searchable, shortReasons, stateOf, STATE_LABELS, type DirectoryRow, type ListingState,
 } from "@/program/directory-review";
 
 const ANY = "any";
@@ -38,8 +38,7 @@ function DirectoryInner() {
   const [params, setParams] = useSearchParams();
   const asked = params.get("metro") ?? FIRST_METRO;
   const metro = isMetro(asked) ? asked : FIRST_METRO;
-  const group = params.get("group") ?? "local";
-  const status = params.get("status") ?? ANY;
+  const show = params.get("show") ?? "needs_you";
   const query = params.get("q") ?? "";
   const set = (name: string, value: string) =>
     setParams((p) => { p.set(name, value); return p; }, { replace: true });
@@ -54,26 +53,33 @@ function DirectoryInner() {
     queryFn: () => fetchDirectory(metro),
   });
   const rows = useMemo(() => data ?? [], [data]);
-  const inGroup = useMemo(
-    () => rows.filter((r) => group === ANY || isLocal(r) === (group === "local")),
-    [rows, group],
-  );
   const shown = useMemo(() => {
     const q = searchable(query.trim());
-    return inGroup
-      .filter((r) => (status === ANY || r.status === status) && searchable(r.name).includes(q))
+    return rows
+      .filter((r) => (show === ANY || stateOf(r) === show) && searchable(r.name).includes(q))
       .sort((a, b) => a.name.localeCompare(b.name));
-  }, [inGroup, status, query]);
-  const done = progress(inGroup);
-  const approved = useMemo(() => approvedListings(rows), [rows]);
+  }, [rows, show, query]);
+  const done = progress(rows);
+  const ready = useMemo(() => publishable(rows), [rows]);
+  const blocker = rows.length ? publishBlocker(rows) : null;
+
+  const showOptions = useMemo(() => {
+    const totals = new Map<string, number>();
+    for (const r of rows) totals.set(stateOf(r), (totals.get(stateOf(r)) ?? 0) + 1);
+    const label = (text: string, n: number) => (rows.length ? `${text} (${n})` : text);
+    return {
+      ...Object.fromEntries(Object.entries(STATE_LABELS).map(([key, text]) => [key, label(text, totals.get(key as ListingState) ?? 0)])),
+      [ANY]: label("All restaurants", rows.length),
+    };
+  }, [rows]);
 
   const lapsed = rows.filter((r) => r.approval_lapsed && r.status === "pending" && r.in_latest_import).length;
 
   // Coming back from a restaurant returns to its row. After RouteScroll, which runs first.
-  const ready = rows.length > 0;
+  const loaded = rows.length > 0;
   useEffect(() => {
     const id = lastViewed.id;
-    if (!ready || !id) return;
+    if (!loaded || !id) return;
     lastViewed.id = null;
     const timer = window.setTimeout(() => {
       const link = document.getElementById(`listing-${id}`);
@@ -81,7 +87,7 @@ function DirectoryInner() {
       link?.focus({ preventScroll: true });
     });
     return () => window.clearTimeout(timer);
-  }, [ready]);
+  }, [loaded]);
 
   const importMutation = useMutation({
     mutationFn: async (chosen: File) => {
@@ -113,7 +119,7 @@ function DirectoryInner() {
             <div>
               <h1 className="font-poppins text-2xl font-bold text-foreground md:text-3xl">Researched restaurants</h1>
               <p className="mt-1 max-w-2xl font-inter text-muted-foreground">
-                Compare each restaurant with its own source, then approve it or say what is wrong. Nothing here is public.
+                Automatic checks cover most restaurants. You only check the ones they cannot settle, and a random few. Nothing here is public until the downloaded file is added to the website.
               </p>
             </div>
             <div className="flex flex-wrap gap-3">
@@ -136,11 +142,12 @@ function DirectoryInner() {
               </Button>
               <Button
                 variant="outline"
-                disabled={!approved.length}
-                onClick={() => downloadJson(`${metro}.json`, { metro, exportedAt: new Date().toISOString(), listings: approved })}
+                disabled={!rows.length || blocker !== null}
+                aria-describedby={blocker ? "download-blocker" : undefined}
+                onClick={() => downloadJson(`${metro}.json`, { metro, exportedAt: new Date().toISOString(), listings: ready })}
               >
                 <Download className="mr-1.5 h-4 w-4" aria-hidden="true" />
-                Download approved ({approved.length})
+                Download for the website ({ready.length})
               </Button>
             </div>
           </div>
@@ -149,29 +156,41 @@ function DirectoryInner() {
 
           {lapsed > 0 && (
             <p className="mt-4 rounded-xl border border-warning/40 bg-warning/10 p-4 font-inter text-sm text-foreground">
-              {lapsed === 1 ? "1 approval was" : `${lapsed} approvals were`} withdrawn because the details changed. The approved file leaves {lapsed === 1 ? "it" : "them"} out until you review {lapsed === 1 ? "it" : "them"} again.
+              {lapsed === 1 ? "1 approval was" : `${lapsed} approvals were`} withdrawn because the details changed. The website file leaves {lapsed === 1 ? "it" : "them"} out until you review {lapsed === 1 ? "it" : "them"} again.
             </p>
           )}
 
           {rows.length > 0 && (
             <div className="mt-6">
               <p className="font-inter text-sm text-foreground" id="review-progress">
-                <strong>{done.decided} of {done.total}</strong> reviewed, {done.approved} approved
+                <strong>Random checks: {done.randomDone} of {done.random} done.</strong> All of them must be done before you can download.
               </p>
-              <Progress className="mt-2 h-2 border border-border bg-background" aria-labelledby="review-progress" value={done.total ? (done.decided / done.total) * 100 : 0} />
+              <Progress className="mt-2 h-2 border border-border bg-background" aria-labelledby="review-progress" value={done.random ? (done.randomDone / done.random) * 100 : 0} />
+              {blocker && (
+                <p id="download-blocker" className="mt-2 font-inter text-sm font-medium text-foreground">
+                  {blocker.text}{" "}
+                  {blocker.rows.map((r, i) => (
+                    <Fragment key={r.id}>
+                      {i > 0 && ", "}
+                      <Link to={{ pathname: `/admin/directory/${r.metro}/${r.id}`, search: params.toString() }} className="underline underline-offset-4 hover:text-primary">{r.name}</Link>
+                    </Fragment>
+                  ))}
+                </p>
+              )}
+              <p className="mt-2 font-inter text-sm text-foreground">
+                <strong>Other restaurants: {done.others} waiting for you.</strong>{done.others > 0 && " Each stays off the website until you approve it."}
+              </p>
             </div>
           )}
 
-          <div className="mt-6 grid gap-4 rounded-2xl border border-border bg-background-subtle p-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-6 grid gap-4 rounded-2xl border border-border bg-background-subtle p-5 sm:grid-cols-3">
             <div className="space-y-2">
               <Label htmlFor="directory-search">Name</Label>
               <Input id="directory-search" type="search" value={query} onChange={(e) => set("q", e.target.value)} />
             </div>
             <Choice id="directory-metro" label="Metro area" value={metro} onChange={(v) => set("metro", v)} options={METROS} />
-            <Choice id="directory-group" label="Kind" value={group} onChange={(v) => set("group", v)}
-              options={{ local: "Local and regional", national: "National chains", [ANY]: "All" }} />
-            <Choice id="directory-status" label="Review" value={status} onChange={(v) => set("status", v)}
-              options={{ [ANY]: "Any", ...REVIEW_LABELS }} />
+            <Choice id="directory-show" label="Show" value={show} onChange={(v) => set("show", v)}
+              options={showOptions} />
           </div>
 
           {isLoading && <div className="flex justify-center py-16"><LoadingSpinner /></div>}
@@ -205,7 +224,7 @@ function DirectoryInner() {
                   {shown.map((row) => <ListingRow key={row.id} row={row} search={params.toString()} />)}
                   {shown.length === 0 && (
                     <TableRow>
-                      <TableCell colSpan={4} className="py-10 text-center text-muted-foreground">No restaurants match these filters.</TableCell>
+                      <TableCell colSpan={4} className="py-10 text-center text-muted-foreground">{show === "needs_you" && !query ? "Nothing needs you right now." : "No restaurants match these filters."}</TableCell>
                     </TableRow>
                   )}
                 </TableBody>
@@ -235,8 +254,8 @@ function Choice({ id, label, value, onChange, options }: {
 }
 
 function ListingRow({ row, search }: { row: DirectoryRow; search: string }) {
-  const remark = !row.in_latest_import ? "Not in the latest import, so it will not be published."
-    : row.approval_lapsed ? "Details changed since you approved it." : row.note;
+  const state = stateOf(row);
+  const remark = [state === "needs_you" && shortReasons(row), row.note && `Your note: ${row.note}`].filter(Boolean).join(". ");
   return (
     <TableRow>
       <TableCell>
@@ -245,7 +264,7 @@ function ListingRow({ row, search }: { row: DirectoryRow; search: string }) {
         </Link>
         {remark && <p className="mt-1 max-w-md break-words text-sm text-muted-foreground">{remark}</p>}
       </TableCell>
-      <TableCell><ReviewBadge status={row.status as ReviewStatus} /></TableCell>
+      <TableCell><ReviewBadge state={state} /></TableCell>
       <TableCell className="whitespace-nowrap text-muted-foreground">{BUSINESS_TYPES[row.business_type as BusinessType] ?? row.business_type}</TableCell>
       <TableCell className="text-muted-foreground">{row.listing.locations.length}</TableCell>
     </TableRow>

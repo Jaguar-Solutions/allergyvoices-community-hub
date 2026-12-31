@@ -52,6 +52,7 @@ export type Database = {
           metro: string
           name: string | null
           note: string | null
+          review_reasons: string[] | null
           reviewed_at: string | null
           reviewed_by: string | null
           status: string
@@ -69,6 +70,7 @@ export type Database = {
           metro: string
           name?: never
           note?: string | null
+          review_reasons?: string[] | null
           reviewed_at?: string | null
           reviewed_by?: string | null
           status?: string
@@ -86,6 +88,7 @@ export type Database = {
           metro?: string
           name?: never
           note?: string | null
+          review_reasons?: string[] | null
           reviewed_at?: string | null
           reviewed_by?: string | null
           status?: string
