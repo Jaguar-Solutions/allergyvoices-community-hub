@@ -75,17 +75,20 @@ function reveal(target: HTMLElement) {
  * still loading and when the visitor is already on that page.
  */
 export function RouteScroll() {
-  const { key, pathname, hash } = useLocation();
+  const { key, pathname, search, hash } = useLocation();
   const action = useNavigationType();
   const previousPath = useRef<string | null>(null);
+  const previousSearch = useRef(search);
 
   useLayoutEffect(() => {
     const first = previousPath.current === null;
     const samePage = previousPath.current === pathname;
+    const filtersOnly = samePage && previousSearch.current !== search;
     previousPath.current = pathname;
+    previousSearch.current = search;
 
     const [entry] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
-    const move = routeMove({ first, action, hash, restored: entry?.type === "back_forward" });
+    const move = routeMove({ first, action, hash, filtersOnly, restored: entry?.type === "back_forward" });
     if (move.kind === "none") return;
 
     if (move.kind === "top" || !samePage) {
@@ -116,7 +119,7 @@ export function RouteScroll() {
       release();
     };
     // `key` changes on every navigation, including to the current address.
-  }, [key, pathname, hash, action]);
+  }, [key, pathname, search, hash, action]);
 
   return null;
 }

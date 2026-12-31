@@ -41,6 +41,8 @@ const RestaurantProfile = lazy(() => import("./pages/restaurants/Profile"));
 // Admin (auth-gated inside the components themselves)
 const AdminSubmissions = lazy(() => import("./pages/admin/Submissions"));
 const AdminRestaurantDetail = lazy(() => import("./pages/admin/RestaurantDetail"));
+const AdminDirectory = lazy(() => import("./pages/admin/Directory"));
+const AdminDirectoryDetail = lazy(() => import("./pages/admin/DirectoryDetail"));
 
 const queryClient = new QueryClient();
 
@@ -109,6 +111,8 @@ const App = () => (
             {/* Admin */}
             <Route path="/admin" element={<AdminSubmissions />} />
             <Route path="/admin/restaurants/:id" element={<AdminRestaurantDetail />} />
+            <Route path="/admin/directory" element={<AdminDirectory />} />
+            <Route path="/admin/directory/:metro/:id" element={<AdminDirectoryDetail />} />
 
             {/* About / Editorial Policy */}
             <Route path="/about" element={<About />} />

@@ -122,7 +122,10 @@ function SubmissionsInner() {
                   .join(" · ")}
               </p>
             </div>
-            <div className="flex gap-3">
+            <div className="flex flex-wrap gap-3">
+              <Button variant="outline" asChild>
+                <Link to="/admin/directory">Researched restaurants</Link>
+              </Button>
               <Button
                 variant="outline"
                 onClick={handleExport}

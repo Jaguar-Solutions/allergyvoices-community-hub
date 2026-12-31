@@ -6,6 +6,13 @@ describe("routeMove", () => {
     expect(routeMove({ first: false, action: "PUSH", hash: "" })).toEqual({ kind: "top" });
     expect(routeMove({ first: false, action: "REPLACE", hash: "" })).toEqual({ kind: "top" });
   });
+  it("leaves focus alone when a page only rewrites its own filters", () => {
+    expect(routeMove({ first: false, action: "REPLACE", hash: "", filtersOnly: true })).toEqual({ kind: "none" });
+    expect(routeMove({ first: false, action: "PUSH", hash: "", filtersOnly: true })).toEqual({ kind: "top" });
+  });
+  it("goes to the top when a link points to the current address, which the router sends as REPLACE", () => {
+    expect(routeMove({ first: false, action: "REPLACE", hash: "", filtersOnly: false })).toEqual({ kind: "top" });
+  });
   it("leaves back and forward to the browser, with or without a hash", () => {
     expect(routeMove({ first: false, action: "POP", hash: "" })).toEqual({ kind: "none" });
     expect(routeMove({ first: false, action: "POP", hash: "#join" })).toEqual({ kind: "none" });

@@ -21,6 +21,8 @@ export function routeMove(input: {
   first: boolean;
   action: "POP" | "PUSH" | "REPLACE";
   hash: string;
+  /** Only the part after "?" changed. False for a link to the current address. */
+  filtersOnly?: boolean;
   /** The document itself was opened with the back or forward button. */
   restored?: boolean;
 }): RouteMove {
@@ -32,5 +34,8 @@ export function routeMove(input: {
   }
   // Back and forward (and native in-page anchors such as the skip link).
   if (input.action === "POP") return { kind: "none" };
+  // A page that keeps its filters in the address is still the same page, and
+  // moving focus there would interrupt typing.
+  if (input.action === "REPLACE" && input.filtersOnly && !id) return { kind: "none" };
   return id ? { kind: "hash", id } : { kind: "top" };
 }

@@ -39,6 +39,60 @@ export type Database = {
   }
   public: {
     Tables: {
+      directory_listings: {
+        Row: {
+          approval_lapsed: boolean
+          business_type: string | null
+          content_version: number
+          created_at: string
+          evidence: Json
+          id: string
+          in_latest_import: boolean
+          listing: Json
+          metro: string
+          name: string | null
+          note: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          approval_lapsed?: boolean
+          business_type?: never
+          content_version?: number
+          created_at?: string
+          evidence?: Json
+          id: string
+          in_latest_import?: boolean
+          listing: Json
+          metro: string
+          name?: never
+          note?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          approval_lapsed?: boolean
+          business_type?: never
+          content_version?: number
+          created_at?: string
+          evidence?: Json
+          id?: string
+          in_latest_import?: boolean
+          listing?: Json
+          metro?: string
+          name?: never
+          note?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string | null
@@ -541,6 +595,13 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      import_directory_listings: {
+        Args: {
+          _metro: string
+          _rows: Json
+        }
+        Returns: Json
       }
     }
     Enums: {
