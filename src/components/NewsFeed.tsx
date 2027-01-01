@@ -71,10 +71,13 @@ const NewsFeed = () => {
 
   const truncateText = (text: string, maxLength: number = 120) => {
     // Remove HTML tags and get plain text
-    const plainText = text.replace(/<[^>]*>/g, '').trim();
-    return plainText.length > maxLength 
-      ? plainText.substring(0, maxLength).trim() + '...'
-      : plainText;
+    const plainText = text
+      .replace(/<[^>]*>/g, '')
+      // The feed ends its excerpts with its own "... Read more".
+      .replace(/\s*(?:\.{3}|…)?\s*Read more\b.*$/is, '…')
+      .trim();
+    if (plainText.length <= maxLength) return plainText;
+    return plainText.slice(0, maxLength + 1).replace(/[\s,;:.]*\s\S*$/, '') + '…';
   };
 
   if (loading) {

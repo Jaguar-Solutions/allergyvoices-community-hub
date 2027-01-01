@@ -8,9 +8,9 @@
  */
 import Parser from "rss-parser";
 import {
-  detectAllergensInReason,
   isoDateOf,
   stripHtml,
+  undeclaredAllergens,
   writeRecall,
 } from "./shared.js";
 import type { RecallDraft } from "./shared.js";
@@ -60,7 +60,7 @@ function toDraft(item: RssItem): RecallDraft | null {
   // CFIA states the reason in the title ("... recalled due to undeclared
   // milk"). The body carries agency boilerplate and ingredient lists, which
   // is exactly the text that must not decide the tag.
-  const allergens = detectAllergensInReason(title, "");
+  const allergens = undeclaredAllergens({ title });
   if (allergens.length === 0) return null;
 
   const recallDate = isoDateOf(item.pubDate);

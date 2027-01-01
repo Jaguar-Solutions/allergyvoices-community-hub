@@ -1,7 +1,6 @@
 ---
 product_name: Snow Crab Flavoured Surimi Stick
 undeclared_allergens:
-  - shellfish
   - egg
   - soy
 recall_reason: >-

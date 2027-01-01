@@ -2,7 +2,6 @@
 product_name: Cadbury brand Dairy Milk Oreo Candy (treat size bar)
 undeclared_allergens:
   - tree-nuts
-  - milk
 recall_reason: >-
   The affected products are being recalled from the marketplace because they may contain pistachio which is not declared
   on the label.

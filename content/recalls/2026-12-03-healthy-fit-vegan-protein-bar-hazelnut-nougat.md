@@ -1,7 +1,6 @@
 ---
 product_name: Healthy Fit Vegan Protein Bar Hazelnut Nougat
 undeclared_allergens:
-  - tree-nuts
   - peanut
 recall_reason: |-
   Peanuts

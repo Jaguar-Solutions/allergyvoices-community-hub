@@ -2,7 +2,6 @@
 product_name: Pure Sesame Paste
 undeclared_allergens:
   - peanut
-  - sesame
 recall_reason: >-
   The affected product is being recalled from the marketplace because it contains peanut which is not declared on the
   label.

@@ -2,7 +2,6 @@
 product_name: Skinny Crunch Light Peanut Butter Bars
 undeclared_allergens:
   - peanut
-  - milk
 recall_reason: >-
   Allergen: Peanuts
 

@@ -4,6 +4,7 @@ import {
   detectAllergens,
   detectAllergensInReason,
   isAllergenRecall,
+  undeclaredAllergens,
 } from "../../../scripts/ingest/shared";
 
 /**
@@ -136,5 +137,70 @@ describe("scope", () => {
     expect(
       detectAllergensInReason("Undeclared allergen", "Peanut butter cookies"),
     ).toContain("peanut");
+  });
+});
+
+describe("undeclaredAllergens: a product's name is not evidence", () => {
+  it("tags only the undeclared allergen", () => {
+    for (const [title, expected] of [
+      ["Pure Sesame Paste recalled due to undeclared peanut", ["peanut"]],
+      ["Nora's brand Mint Chip Non-Dairy Frozen Dessert recalled due to undeclared peanut", ["peanut"]],
+      ["Snow Crab Flavoured Surimi Stick recalled due to undeclared egg and soy", ["egg", "soy"]],
+      ["Cucina d'Oro brand Pesto recalled due to improperly declared cashew", ["tree-nuts"]],
+    ] as const) {
+      expect(undeclaredAllergens({ title }), title).toEqual(expected);
+    }
+  });
+
+  it("reads the risk statement beside the title", () => {
+    expect(
+      undeclaredAllergens({
+        title: "Example recalls Walnut Whip because of undeclared egg",
+        reason: "This product contains egg making it a possible health risk for anyone with an allergy to egg.",
+      }),
+    ).toEqual(["egg"]);
+  });
+
+  it("finds the allergen FSIS names only in its summary", () => {
+    expect(
+      undeclaredAllergens({
+        title:
+          "FSIS Issues Public Health Alert for Bean, Rice & Cheese Burrito Product That May Contain Turkey Breakfast Burrito Due to Misbranding and an Undeclared Allergen",
+        reason: "Misbranding",
+        summary: `The product labeled as “bean, rice & cheese burritos” may actually contain a turkey and spinach breakfast burrito that contains egg, a known allergen, which is not declared on the product label. ${FSIS_BOILERPLATE}`,
+      }),
+    ).toEqual(["egg"]);
+  });
+
+  it("does not take the FSIS boilerplate for an egg recall", () => {
+    expect(
+      undeclaredAllergens({
+        title: "Example Foods Recalls Sausage Due to Misbranding and Undeclared Milk",
+        reason: "Misbranding, Unreported Allergens",
+        summary: `The product contains milk, a known allergen, which is not declared on the product label. ${FSIS_BOILERPLATE}`,
+      }),
+    ).toEqual(["milk"]);
+  });
+
+  it("keeps a recall whose notice names no allergen, using the whole title", () => {
+    expect(
+      undeclaredAllergens({ title: "Cheese Sticks recalled due to an undeclared allergen" }),
+    ).toEqual(["milk"]);
+  });
+
+  it("leaves out an antibiotic recall of milk", () => {
+    expect(
+      undeclaredAllergens({
+        title: "Example Dairy recalls Semi-Skimmed Milk because of veterinary medicines",
+        reason: "A possible health risk for anyone with an allergy to antibiotics (penicillin).",
+      }),
+    ).toEqual([]);
+  });
+
+  it("recognises plurals and group words", () => {
+    expect(detectAllergens("undeclared soybeans")).toEqual(["soy"]);
+    expect(detectAllergens("undeclared crustaceans")).toEqual(["shellfish"]);
+    expect(detectAllergens("undeclared nuts")).toEqual(["tree-nuts"]);
+    expect(detectAllergens("undeclared peanuts")).toEqual(["peanut"]);
   });
 });

@@ -2,7 +2,6 @@
 product_name: Ofood brand Mild Ssamjang Original Seasoned Soybean Paste
 undeclared_allergens:
   - peanut
-  - soy
 recall_reason: >-
   The affected products are being recalled from the marketplace because they contain peanut which is improperly declared
   on the label.

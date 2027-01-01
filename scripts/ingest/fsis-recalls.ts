@@ -7,10 +7,10 @@
  */
 import {
   daysAgo,
-  detectAllergensInReason,
   isAllergenRecall,
   isoDateOf,
   stripHtml,
+  undeclaredAllergens,
   writeRecall,
 } from "./shared.js";
 import type { RecallDraft } from "./shared.js";
@@ -79,7 +79,7 @@ interface FsisRecall {
  * release headline.
  */
 function extractProductName(item: FsisRecall): string {
-  const title = (item.field_title ?? "").trim();
+  const title = stripHtml(item.field_title ?? "");
   return title
     .replace(/^FSIS\s+(Issues|Announces)\s+/i, "")
     .replace(/^(Public Health Alert|Recall Notification)\s+(for|of)\s+/i, "")
@@ -146,7 +146,7 @@ async function fetchRecalls(): Promise<FsisRecall[]> {
 }
 
 function toDraft(item: FsisRecall): RecallDraft | null {
-  const title = (item.field_title ?? "").trim();
+  const title = stripHtml(item.field_title ?? "");
   const reason = (item.field_recall_reason ?? []).join(", ");
   const summary = stripHtml(item.field_summary ?? "");
   const products = (item.field_product_items ?? []).join(" ");
@@ -156,13 +156,9 @@ function toDraft(item: FsisRecall): RecallDraft | null {
   // Listeria and import-violation recalls as undeclared-egg recalls.
   if (!isAllergenRecall(reason)) return null;
 
-  // The gate has already established this is an allergen recall; the title
-  // is where FSIS actually names which allergen ("... due to undeclared milk").
-  // FSIS's structured reason is a category ("Misbranding, Unreported
-  // Allergens"); the title is where it names the allergen. Product lists and
-  // the notice summary are deliberately excluded — they enumerate every
-  // ingredient, not the one that was undeclared.
-  const allergens = detectAllergensInReason(reason, title);
+  // FSIS's reason is a category ("Misbranding, Unreported Allergens"). The
+  // title or the summary names the allergen.
+  const allergens = undeclaredAllergens({ title, reason, summary });
   if (allergens.length === 0) return null;
 
   const recallDate = isoDateOf(item.field_recall_date ?? item.field_last_modified_date);

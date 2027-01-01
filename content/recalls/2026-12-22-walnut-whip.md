@@ -1,7 +1,6 @@
 ---
 product_name: Walnut Whip
 undeclared_allergens:
-  - tree-nuts
   - egg
 recall_reason: This product contains egg making it a possible health risk for anyone with an allergy or intolerance to egg.
 recall_date: '2026-12-22'

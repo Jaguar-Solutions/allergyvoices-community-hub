@@ -18,7 +18,7 @@ import { readdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import yaml from "js-yaml";
 
-import { CONTENT_DIR, detectAllergensInReason, isAllergenRecall } from "./shared.js";
+import { CONTENT_DIR, allergenPhrases, detectAllergens, isAllergenRecall, statedCause } from "./shared.js";
 
 const RECALLS_DIR = join(CONTENT_DIR, "recalls");
 const APPLY = process.argv.includes("--apply");
@@ -52,8 +52,12 @@ for (const file of readdirSync(RECALLS_DIR).filter((f) => f.endsWith(".md")).sor
 
   const { fm, body } = parsed;
   const reason = fm.recall_reason ?? "";
-  const product = fm.product_name ?? "";
   const current = (fm.undeclared_allergens ?? []) as string[];
+  // CFIA and FSIS addresses repeat the notice title ("...-recalled-due-
+  // undeclared-peanut"), which is not stored. "to" is dropped from them.
+  const address = String(fm.source_url ?? "").split("/").pop() ?? "";
+  const cause = statedCause(address.replace(/-/g, " ").replace(/\bdue\b/, "due to"));
+  const evidence = [reason, cause, fm.agency === "usda-fsis" ? allergenPhrases(body) : ""].join(" ; ");
 
   // 1. Not an allergen recall at all.
   if (!isAllergenRecall(reason)) {
@@ -63,9 +67,8 @@ for (const file of readdirSync(RECALLS_DIR).filter((f) => f.endsWith(".md")).sor
   }
 
   // 2. Allergen recall, but the tags were derived from the wrong text.
-  // Reason only, matching the ingesters. A product name enumerates
-  // ingredients; the reason names what was undeclared.
-  const correct = detectAllergensInReason(reason);
+  // The product name is never evidence; see undeclaredAllergens.
+  const correct = detectAllergens(evidence);
   if (correct.length === 0) {
     removed.push(`${file}  [allergen reason, no allergen named]`);
     if (APPLY) unlinkSync(path);

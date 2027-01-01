@@ -2,8 +2,6 @@
 product_name: Healthy Fit Protein Bar Peanut Butter
 undeclared_allergens:
   - tree-nuts
-  - peanut
-  - milk
 recall_reason: >-
   The product contains almond, cashew, hazelnut and pistachio (nuts) making it a possible health risk for anyone with an
   allergy to almond, cashew, hazelnut and/or pistachio.

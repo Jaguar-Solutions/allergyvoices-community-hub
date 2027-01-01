@@ -1,3 +1,4 @@
+/// <reference lib="dom" />
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import { ViteImageOptimizer } from "vite-plugin-image-optimizer";
@@ -49,18 +50,39 @@ export default defineConfig({
         ],
       },
       workbox: {
-        // Deep links must resolve offline too — without this, opening the
-        // installed app on /restaurants/participate with no signal 404s.
-        navigateFallback: "/index.html",
-        // Paths the React app must NOT answer for.
-        //   /admin  — no reason to serve it offline.
-        //   /menus  — allergen menus we build for restaurants are static pages
-        //             served from the same domain, outside this SPA. Without
-        //             this, the service worker answers those navigations with
-        //             index.html and every menu link 404s inside the app.
-        navigateFallbackDenylist: [/^\/admin/, /^\/menus\//],
+        // Pages come from the network first. Answering from the saved copy
+        // showed returning visitors the site as it was on their last visit,
+        // and recalls are part of the bundle. So "/" must not match the
+        // precached index.html, and there is no precache navigateFallback.
+        directoryIndex: null,
+        navigateFallback: null,
         globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2}"],
         runtimeCaching: [
+          {
+            // Paths the React app must NOT answer for.
+            //   /admin  — no reason to serve it offline.
+            //   /menus  — allergen menus are a separate app on this domain.
+            urlPattern: ({ request, url, sameOrigin }) =>
+              sameOrigin &&
+              request.mode === "navigate" &&
+              !/^\/(admin|menus)(\/|$)/.test(url.pathname),
+            // Deep links must open offline too (the restaurant survey on an
+            // iPad with no signal), so the saved index.html answers when the
+            // network fails or takes too long. This function is copied as
+            // text into sw.js: it cannot use anything from this file.
+            handler: async ({ request }) => {
+              const saved = () => self.caches.match("/index.html", { ignoreSearch: true });
+              const network = fetch(request);
+              const slow = new Promise<undefined>((resolve) => setTimeout(() => resolve(undefined), 4000));
+              try {
+                const response = await Promise.race([network, slow]);
+                if (response && response.status < 500) return response;
+                return (await saved()) ?? (await network);
+              } catch {
+                return (await saved()) ?? Response.error();
+              }
+            },
+          },
           {
             // Fonts come from Google's CDN; without caching, an offline iPad
             // falls back to system fonts and the form looks broken.

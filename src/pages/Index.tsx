@@ -7,6 +7,7 @@ import {
   GraduationCap,
   Heart,
   Leaf,
+  MapPin,
   Utensils,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -21,7 +22,8 @@ import {
 import FoodAllergyInfographics from "@/components/FoodAllergyInfographics";
 import NewsFeed from "@/components/NewsFeed";
 import { ResourceCard } from "@/components/content/ResourceCard";
-import { getPublishedResources } from "@/content/loader";
+import { RecallCard } from "@/components/content/RecallCard";
+import { getPublishedRecalls, getPublishedResources } from "@/content/loader";
 import { SurveyInvitation } from "@/components/restaurants/SurveyInvitation";
 import SEOHead from "@/components/SEOHead";
 import { supabase } from "@/integrations/supabase/client";
@@ -67,6 +69,13 @@ const QUICK_LINKS = [
     Icon: GraduationCap,
     tint: "bg-brand-cyan/15 text-brand-cyan",
   },
+  {
+    href: "/restaurants/directory",
+    title: "Restaurant Directory",
+    description: "Starting in the Triangle. How restaurants say they handle food allergy requests.",
+    Icon: MapPin,
+    tint: "bg-brand-coral/15 text-accent-strong",
+  },
 ];
 
 /**
@@ -86,6 +95,8 @@ const FEATURED_SLUGS = [
 const FEATURED_RESOURCES = FEATURED_SLUGS
   .map((slug) => getPublishedResources().find((r) => r.slug === slug))
   .filter((r): r is NonNullable<typeof r> => Boolean(r));
+
+const LATEST_RECALLS = getPublishedRecalls().slice(0, 3);
 
 const Index = () => {
   // Cheap: the directory page already caches this query, so the homepage
@@ -244,9 +255,37 @@ const Index = () => {
         </Container>
       </Section>
 
-      {/* Pulled up over the hero's lower edge so it reads as part of the
-          opening moment rather than a separate band further down the page. */}
-      <SurveyInvitation className="-mt-8 md:-mt-12 pb-14 md:pb-20" />
+      {/* Recalls are the most time-sensitive thing here, so they come first. */}
+      <Section spacing="sm" id="latest-recalls">
+        <Container width="wide">
+          <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
+            <div>
+              <p className="font-inter text-sm font-medium uppercase tracking-wide text-primary">
+                Recalls & alerts
+              </p>
+              <h2 className="mt-1 font-poppins text-2xl font-bold text-foreground md:text-3xl">
+                Latest allergen recalls
+              </h2>
+              <p className="mt-2 font-inter text-sm leading-relaxed text-muted-foreground">
+                From U.S., Canadian and UK food safety agencies. Each links to the official source.
+              </p>
+            </div>
+            <Link
+              to="/recalls"
+              className="inline-flex min-h-11 items-center gap-1 font-inter text-sm font-medium text-primary hover:underline"
+            >
+              All recalls <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
+          <ul className="mt-6 grid gap-4 md:grid-cols-3">
+            {LATEST_RECALLS.map((recall) => (
+              <li key={recall.slug} className="min-w-0">
+                <RecallCard recall={recall} />
+              </li>
+            ))}
+          </ul>
+        </Container>
+      </Section>
 
       {/* Quick Links */}
       <Section>
@@ -294,6 +333,9 @@ const Index = () => {
           </ul>
         </Container>
       </Section>
+
+      {/* For restaurant owners, so it follows what families come for. */}
+      <SurveyInvitation className="pb-14 md:pb-20" />
 
       {/* Latest news */}
       <Section tone="subtle" id="news">

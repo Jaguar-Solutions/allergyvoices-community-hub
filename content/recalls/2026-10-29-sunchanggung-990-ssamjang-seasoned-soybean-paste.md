@@ -2,7 +2,6 @@
 product_name: Sunchanggung 990 Ssamjang (Seasoned Soybean Paste)
 undeclared_allergens:
   - sesame
-  - soy
 recall_reason: >-
   The affected product is being recalled from the marketplace because it contains sesame which is not declared on the
   label.

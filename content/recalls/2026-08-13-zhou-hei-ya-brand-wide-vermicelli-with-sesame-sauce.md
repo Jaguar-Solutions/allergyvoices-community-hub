@@ -2,7 +2,6 @@
 product_name: Zhou Hei Ya brand Wide Vermicelli with Sesame Sauce
 undeclared_allergens:
   - shellfish
-  - sesame
 recall_reason: >-
   The affected product is being recalled from the marketplace because it contains shrimp which is not declared on the
   label.

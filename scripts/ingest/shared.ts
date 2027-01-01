@@ -29,7 +29,7 @@ const ALLERGEN_PATTERNS: AllergenPattern[] = [
   {
     allergen: "shellfish",
     pattern:
-      /\b(shellfish|shrimp|prawn|crab|lobster|scallop|mussel|oyster|clam|crayfish|crawfish)s?\b/i,
+      /\b(shellfish|crustacean|mollus[ck]|shrimp|prawn|crab|lobster|scallop|mussel|oyster|clam|crayfish|crawfish)s?\b/i,
   },
   {
     allergen: "fish",
@@ -41,14 +41,14 @@ const ALLERGEN_PATTERNS: AllergenPattern[] = [
     pattern:
       // Plurals matter: recall text says "pecans, pistachios", and a pattern
       // without the optional s silently tagged only the milk beside them.
-      /\b(tree[ -]?nuts?|almonds?|cashews?|walnuts?|pecans?|hazelnuts?|filberts?|pistachios?|brazil[ -]?nuts?|macadamias?|chestnuts?|pine[ -]?nuts?|coconuts?)\b/i,
+      /\b(nuts|tree[ -]?nuts?|almonds?|cashews?|walnuts?|pecans?|hazelnuts?|filberts?|pistachios?|brazil[ -]?nuts?|macadamias?|chestnuts?|pine[ -]?nuts?|coconuts?)\b/i,
   },
   { allergen: "peanut", pattern: /\bpeanuts?\b/i },
-  { allergen: "milk", pattern: /\b(milk|dairy|casein|whey|lactose|cream|butter|cheese)\b/i },
+  { allergen: "milk", pattern: /\b(milk|dairy|caseins?|caseinates?|whey|lactose|creams?|butter|cheeses?)\b/i },
   { allergen: "egg", pattern: /\b(eggs?|albumin)\b/i },
   { allergen: "sesame", pattern: /\b(sesames?|sesame seeds?|tahini|benne)\b/i },
-  { allergen: "wheat", pattern: /\b(wheat|gluten|spelt|farro|durum|semolina)\b/i },
-  { allergen: "soy", pattern: /\b(soy|soya|soybean|edamame|tofu)\b/i },
+  { allergen: "wheat", pattern: /\b(wheat|gluten|spelt|farro|durum|semolina|triticale)\b/i },
+  { allergen: "soy", pattern: /\b(soy|soya|soya ?beans?|soybeans?|edamame|tofu)\b/i },
 ];
 
 /**
@@ -90,6 +90,61 @@ export function detectAllergensInReason(
 ): Allergen[] {
   if (!isAllergenRecall(reason)) return [];
   return detectAllergens(`${reason} ${productName}`);
+}
+
+/** Wording that says an allergen was left off a label, not merely a mix-up. */
+const UNDECLARED =
+  /\b(undeclared|unreported|not (?:been )?declared|improperly declared|allergens?)\b/i;
+
+/**
+ * The part of a notice title that gives the cause: "Pure Sesame Paste recalled
+ * due to undeclared peanut" becomes "due to undeclared peanut". Empty when the
+ * title gives no cause.
+ */
+export function statedCause(title: string): string {
+  const at = title.search(/\b(due to|because|undeclared|improperly declared)\b/i);
+  return at < 0 ? "" : title.slice(at);
+}
+
+/**
+ * The phrases of a full notice that name the undeclared allergen ("contains
+ * egg, a known allergen"). FSIS titles often say only "an undeclared allergen",
+ * so the summary is the one place it is named. Only these phrases are read:
+ * the rest of a notice lists ingredients and says "meat, poultry, or egg
+ * product".
+ */
+export function allergenPhrases(summary: string): string {
+  const patterns = [
+    /\bcontain(?:s|ed|ing)?\s((?:(?!\bcontain)[^.;]){1,80}?),?\s(?:(?:which|that)\s(?:is|are)\s)?(?:an?\s)?(?:known|undeclared)\sallergens?\b/gi,
+    /\bundeclared\s([^.;]{1,80})/gi,
+    /\ballerg(?:y|ies|ic)\sto\s([^.;]{1,40})/gi,
+  ];
+  return patterns
+    .flatMap((p) => [...summary.matchAll(p)].map((m) => m[1]))
+    .join("; ");
+}
+
+/**
+ * Undeclared allergens of one notice.
+ *
+ * A product's name is not evidence. "Pure Sesame Paste recalled due to
+ * undeclared peanut" is a peanut recall, and a "non-dairy" dessert recalled for
+ * peanut is not a milk recall. The whole title is read only when the notice
+ * says an allergen is undeclared but names none where it should: then an extra
+ * tag is better than leaving the recall out.
+ */
+export function undeclaredAllergens(notice: {
+  title: string;
+  reason?: string;
+  summary?: string;
+}): Allergen[] {
+  const { title, reason = "", summary = "" } = notice;
+  if (!isAllergenRecall(`${title} ${reason}`)) return [];
+  const named = detectAllergens(
+    [statedCause(title), reason, allergenPhrases(summary)].join(" ; "),
+  );
+  if (named.length > 0) return named;
+  return UNDECLARED.test(`${title} ${reason}`) ? detectAllergens(title) : [];
 }
 
 export function detectAllergens(text: string): Allergen[] {

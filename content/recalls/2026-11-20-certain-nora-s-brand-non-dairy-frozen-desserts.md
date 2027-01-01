@@ -2,7 +2,6 @@
 product_name: Certain Nora's brand Non-Dairy Frozen Desserts
 undeclared_allergens:
   - peanut
-  - milk
 recall_reason: >-
   The affected products are being recalled from the marketplace because they contain peanut which is not declared on the
   label.

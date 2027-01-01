@@ -8,10 +8,10 @@
  * non-allergy item slips into the feed &mdash; it's just skipped.
  */
 import {
-  detectAllergensInReason,
   isAllergenRecall,
   isoDateOf,
   stripHtml,
+  undeclaredAllergens,
   writeRecall,
 } from "./shared.js";
 import type { RecallDraft } from "./shared.js";
@@ -67,7 +67,7 @@ function toDraft(alert: FsaAlert): RecallDraft | null {
   const reason = `${title} ${risk}`;
   if (!isAllergenRecall(reason)) return null;
 
-  const allergens = detectAllergensInReason(reason);
+  const allergens = undeclaredAllergens({ title, reason: risk });
   if (allergens.length === 0) return null;
 
   const recallDate = isoDateOf(alert.created ?? alert.modified);

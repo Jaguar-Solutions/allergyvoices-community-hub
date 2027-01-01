@@ -2,7 +2,6 @@
 product_name: Certain White Lotus Seed Paste Mooncake with 2 Egg Yolks
 undeclared_allergens:
   - peanut
-  - egg
 recall_reason: >-
   The affected product is being recalled from the marketplace because it contains peanut which is not declared on the
   label.

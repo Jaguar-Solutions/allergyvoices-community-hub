@@ -1,8 +1,9 @@
 ---
-product_name: Bean, Rice &amp; Cheese Burrito Product That May Contain Turkey Breakfast Burrit
+product_name: Bean, Rice & Cheese Burritos (may contain a turkey and spinach burrito)
+brand: Trader Joe's
 undeclared_allergens:
-  - milk
-recall_reason: Misbranding
+  - egg
+recall_reason: Misbranding. May contain a turkey and spinach breakfast burrito with egg, which is not declared on the label.
 recall_date: '2026-12-22'
 region: us
 agency: usda-fsis

@@ -2,7 +2,6 @@
 product_name: Nora's brand Mint Chip Non-Dairy Frozen Dessert
 undeclared_allergens:
   - peanut
-  - milk
 recall_reason: >-
   The affected product is being recalled from the marketplace because it contains peanut which is not declared on the
   label.
