@@ -259,6 +259,8 @@ describe("undeclaredAllergens: a product's name is not evidence", () => {
       expect(undeclaredAllergens({ title }), title).toEqual(expected);
     }
     expect(detectAllergens("undeclared sulfur dioxide")).toEqual(["sulfites"]);
+    expect(detectAllergens("undeclared sulphiting agents")).toEqual(["sulfites"]);
+    expect(undeclaredAllergens({ title: "Milk not declared on Brand X cookies containing nuts" })).toEqual(["tree-nuts", "milk"]);
     expect(detectAllergens("undeclared sodium metabisulfite")).toEqual(["sulfites"]);
     expect(detectAllergens("undeclared ryegrass")).toEqual([]);
   });

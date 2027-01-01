@@ -53,7 +53,7 @@ const ALLERGEN_PATTERNS: AllergenPattern[] = [
   { allergen: "mustard", pattern: /\bmustard\b/i },
   {
     allergen: "sulfites",
-    pattern: /\b(?:(?:meta)?bi)?sul(?:ph|f)ites?\b|\bsul(?:ph|f)ur dioxide\b/i,
+    pattern: /\b(?:(?:meta)?bi)?sul(?:ph|f)ites?\b|\bsul(?:ph|f)iting agents?\b|\bsul(?:ph|f)ur dioxide\b/i,
   },
   { allergen: "barley", pattern: /\bbarley\b/i },
   { allergen: "rye", pattern: /\brye\b/i },
@@ -159,7 +159,9 @@ export function undeclaredAllergens(notice: {
   const { title, reason = "", summary = "" } = notice;
   if (!isAllergenRecall(`${title} ${reason}`)) return [];
   const mayContain = title.match(/\b(?:may contain|contain(?:s|ing))\b(.*?)(?=\bdue to\b|\bbecause\b|$)/i)?.[1] ?? "";
-  const evidence = [statedCause(title), mayContain, reason, allergenPhrases(summary)].join(" ; ");
+  // "Milk not declared on Brand X cookies": the cause comes first.
+  const cause = statedCause(title) || (/\bnot (?:been )?declared\b/i.test(title) ? title : "");
+  const evidence = [cause, mayContain, reason, allergenPhrases(summary)].join(" ; ");
   const named = detectAllergens(evidence);
   if (named.length > 0) return named;
   return OTHER_CAUSE.test(evidence) ? [] : detectAllergens(title);
