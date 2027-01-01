@@ -36,6 +36,6 @@
 - [x] Returning visitors saw the site as it was on their last visit, recalls included. Pages now come from the network first. The saved copy still answers offline, after 4 seconds or on a server error.
 - [x] Recall tags: a product's name no longer counts as an undeclared allergen. 21 records corrected, including a USDA alert tagged milk that was for egg.
 - [x] Remove a sample recall and an antibiotic recall of milk from the published list. Two dead CFIA links repaired.
-- [x] Recalls also cover mustard, sulfites, barley and rye (owner, 2027-01-01). Missed FDA recalls since February 2026 added. Hubs, guides and menus are unchanged.
+- [x] Recalls also cover mustard, sulfites, barley and rye (owner, 2027-01-01). Every openFDA allergen recall reported since February 2026 is now on file: 130 added (22 for the new causes, 108 from before the importer started or over its old limit of 100 per run, now 1,000). Hubs, guides and menus are unchanged.
 - [x] Homepage: latest recalls after the opening section, restaurant invitation lower, directory card added, news excerpts cleaned.
 - [ ] Release (needs the owner's approval: pushing main deploys).

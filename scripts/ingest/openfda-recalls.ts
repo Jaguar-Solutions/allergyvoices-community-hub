@@ -49,7 +49,8 @@ interface OpenFDAResponse {
 }
 
 const LOOKBACK_DAYS = 14;
-const MAX_RESULTS = 100;
+// openFDA's own maximum. One report date alone has had 156 records.
+const MAX_RESULTS = 1000;
 const API_BASE = "https://api.fda.gov/food/enforcement.json";
 
 function classOf(raw: string | undefined): RecallDraft["recall_class"] {
