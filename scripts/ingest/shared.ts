@@ -150,7 +150,7 @@ export function undeclaredAllergens(notice: {
 }): Allergen[] {
   const { title, reason = "", summary = "" } = notice;
   if (!isAllergenRecall(`${title} ${reason}`)) return [];
-  const mayContain = title.match(/\bmay contain\b(.*?)(?=\bdue to\b|\bbecause\b|$)/i)?.[1] ?? "";
+  const mayContain = title.match(/\b(?:may contain|contain(?:s|ing))\b(.*?)(?=\bdue to\b|\bbecause\b|$)/i)?.[1] ?? "";
   const evidence = [statedCause(title), mayContain, reason, allergenPhrases(summary)].join(" ; ");
   const named = detectAllergens(evidence);
   if (named.length > 0) return named;

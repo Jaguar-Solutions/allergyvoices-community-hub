@@ -221,6 +221,7 @@ describe("undeclaredAllergens: a product's name is not evidence", () => {
       ["Example Foods Recalls Chicken Egg Rolls Containing Shrimp Due to Misbranding", "Misbranding", "The products contain shrimp, which is not declared on the product label.", ["shellfish"]],
       ["FSIS Issues Public Health Alert for Chicken Burrito Product That May Contain Shrimp Due to Mislabeling", "Mislabeling", "", ["shellfish"]],
       ["Example recalls Vegan Bar containing milk", "The product may be a health risk for anyone with an allergy.", "", ["milk"]],
+      ["Example recalls Chicken Pie containing fish due to mispacking", "This product contains celery. A risk for anyone with an allergy to celery.", "", ["fish"]],
       ["Example Recalls Sausage That May Contain Milk Due to Misbranding and Undeclared Allergens", "Misbranding", "The product contains egg, a known allergen.", ["milk", "egg"]],
     ];
     for (const [title, reason, summary, expected] of cases) {
