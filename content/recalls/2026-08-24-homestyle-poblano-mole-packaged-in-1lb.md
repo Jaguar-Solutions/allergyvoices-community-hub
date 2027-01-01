@@ -6,6 +6,7 @@ undeclared_allergens:
   - sesame
   - wheat
   - soy
+  - sulfites
 recall_reason: undeclared allergen ingredient (Sesame, Peanuts, Wheat, Soy, Sulfites)
 recall_date: '2026-08-24'
 region: us

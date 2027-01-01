@@ -244,9 +244,23 @@ describe("undeclaredAllergens: a product's name is not evidence", () => {
     }
   });
 
-  it("does not tag the product when the cause is another allergen", () => {
-    expect(undeclaredAllergens({ title: "Almond Cookies recalled due to undeclared mustard" })).toEqual([]);
-    expect(undeclaredAllergens({ title: "Milk Chocolate recalled due to undeclared sulphites" })).toEqual([]);
+  it("does not tag the product when the cause is an allergen not tracked here", () => {
+    expect(undeclaredAllergens({ title: "Almond Cookies recalled due to undeclared celery" })).toEqual([]);
+    expect(undeclaredAllergens({ title: "Milk Chocolate recalled due to undeclared lupin" })).toEqual([]);
+  });
+
+  it("covers mustard, sulfites, barley and rye", () => {
+    for (const [title, expected] of [
+      ["SeaQuest brand Shrimp Ring recalled due to undeclared mustard", ["mustard"]],
+      ["Dried Apricots recalled due to undeclared sulphites", ["sulfites"]],
+      ["Gluten Free Oat Flour recalled due to undeclared barley", ["barley"]],
+      ["Example Crackers recalled due to undeclared rye and wheat", ["wheat", "rye"]],
+    ] as const) {
+      expect(undeclaredAllergens({ title }), title).toEqual(expected);
+    }
+    expect(detectAllergens("undeclared sulfur dioxide")).toEqual(["sulfites"]);
+    expect(detectAllergens("undeclared sodium metabisulfite")).toEqual(["sulfites"]);
+    expect(detectAllergens("undeclared ryegrass")).toEqual([]);
   });
 
   it("recognises plurals and group words", () => {

@@ -27,6 +27,28 @@ export const ALLERGEN_LABELS: Record<Allergen, string> = {
   shellfish: "Shellfish",
 };
 
+/**
+ * Recalls also cover four allergens beyond the nine major US ones: mustard and
+ * sulfites (labelled by law in Canada and the UK), and barley and rye, which
+ * matter in celiac disease. Only recalls use them: there are no hubs or guides.
+ */
+export const RecallAllergenSchema = z.enum([
+  ...AllergenSchema.options,
+  "mustard",
+  "sulfites",
+  "barley",
+  "rye",
+]);
+export type RecallAllergen = z.infer<typeof RecallAllergenSchema>;
+
+export const RECALL_ALLERGEN_LABELS: Record<RecallAllergen, string> = {
+  ...ALLERGEN_LABELS,
+  mustard: "Mustard",
+  sulfites: "Sulfites",
+  barley: "Barley",
+  rye: "Rye",
+};
+
 export const AgeStageSchema = z.enum([
   "newly-diagnosed",
   "infant",
@@ -126,7 +148,7 @@ export const RecallAlertSchema = Frontmatter.extend({
   slug: z.string(),
   product_name: z.string().min(1),
   brand: z.string().optional(),
-  undeclared_allergens: z.array(AllergenSchema).min(1),
+  undeclared_allergens: z.array(RecallAllergenSchema).min(1),
   recall_reason: z.string().min(1),
   recall_date: isoDate,
   region: GeographySchema.default("us"),

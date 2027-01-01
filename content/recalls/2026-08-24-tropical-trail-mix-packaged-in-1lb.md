@@ -4,6 +4,7 @@ brand: El Ruisenor De Mexico, Inc.
 undeclared_allergens:
   - tree-nuts
   - peanut
+  - sulfites
 recall_reason: undeclared allergen ingredient (Peanuts, Almonds, Sulfites, Yellow#6)
 recall_date: '2026-08-24'
 region: us

@@ -32,6 +32,10 @@
     --allergen-soy: 76 35% 90%;           /* soft green */
     --allergen-fish: 200 40% 92%;         /* soft sky blue */
     --allergen-shellfish: 8 60% 93%;      /* soft coral */
+    --allergen-mustard: 48 70% 88%;       /* mustard yellow */
+    --allergen-sulfites: 270 25% 93%;     /* pale wine */
+    --allergen-barley: 36 45% 89%;        /* grain */
+    --allergen-rye: 20 30% 90%;           /* rye crust */
 
     /* Surfaces */
     --background: 0 0% 100%;

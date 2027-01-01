@@ -1,7 +1,7 @@
 import { ExternalLink, TriangleAlert } from "lucide-react";
-import { ALLERGEN_LABELS, type RecallAlert } from "@/content/schemas";
+import { RECALL_ALLERGEN_LABELS, type RecallAlert } from "@/content/schemas";
 import { officialSource } from "@/content/recall-source";
-import { ALLERGEN_TINT_BG } from "./allergen-tints";
+import { RECALL_ALLERGEN_TINT_BG } from "./allergen-tints";
 import { cn } from "@/lib/utils";
 
 const AGENCY_LABELS: Record<RecallAlert["agency"], string> = {
@@ -91,10 +91,10 @@ export function RecallCard({ recall }: { recall: RecallAlert }) {
             key={a}
             className={cn(
               "rounded-full px-2.5 py-1 font-inter text-sm font-semibold text-foreground",
-              ALLERGEN_TINT_BG[a],
+              RECALL_ALLERGEN_TINT_BG[a],
             )}
           >
-            {ALLERGEN_LABELS[a]}
+            {RECALL_ALLERGEN_LABELS[a]}
           </li>
         ))}
       </ul>

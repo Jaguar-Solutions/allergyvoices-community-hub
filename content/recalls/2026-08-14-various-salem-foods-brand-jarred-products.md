@@ -3,6 +3,7 @@ product_name: Various Salem Foods brand jarred products
 undeclared_allergens:
   - sesame
   - wheat
+  - mustard
 recall_reason: Various Salem Foods brand jarred products recalled due to undeclared wheat, mustard and sesame.
 recall_date: '2026-08-14'
 region: ca

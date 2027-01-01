@@ -3,6 +3,8 @@ product_name: M&M’s Pipoca
 undeclared_allergens:
   - peanut
   - wheat
+  - barley
+  - rye
 recall_reason: >-
   peanut, gluten, barley, rye and wheat.
 

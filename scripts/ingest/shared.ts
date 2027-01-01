@@ -10,7 +10,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import yaml from "js-yaml";
-import type { Allergen, RecallAgency, Geography } from "../../src/content/schemas";
+import type { RecallAllergen, RecallAgency, Geography } from "../../src/content/schemas";
 
 const __filename = fileURLToPath(import.meta.url);
 export const REPO_ROOT = resolve(dirname(__filename), "..", "..");
@@ -19,7 +19,7 @@ export const CONTENT_DIR = join(REPO_ROOT, "content");
 // ---------------- Allergen detection from free text ----------------
 
 interface AllergenPattern {
-  allergen: Allergen;
+  allergen: RecallAllergen;
   pattern: RegExp;
 }
 
@@ -49,6 +49,14 @@ const ALLERGEN_PATTERNS: AllergenPattern[] = [
   { allergen: "sesame", pattern: /\b(sesames?|sesame seeds?|tahini|benne)\b/i },
   { allergen: "wheat", pattern: /\b(wheat|gluten|spelt|farro|durum|semolina|triticale)\b/i },
   { allergen: "soy", pattern: /\b(soy|soya|soya ?beans?|soybeans?|edamame|tofu)\b/i },
+  // Recalls only; see RecallAllergenSchema.
+  { allergen: "mustard", pattern: /\bmustard\b/i },
+  {
+    allergen: "sulfites",
+    pattern: /\b(?:(?:meta)?bi)?sul(?:ph|f)ites?\b|\bsul(?:ph|f)ur dioxide\b/i,
+  },
+  { allergen: "barley", pattern: /\bbarley\b/i },
+  { allergen: "rye", pattern: /\brye\b/i },
 ];
 
 /**
@@ -87,14 +95,14 @@ export function isAllergenRecall(reason: string): boolean {
 export function detectAllergensInReason(
   reason: string,
   productName = "",
-): Allergen[] {
+): RecallAllergen[] {
   if (!isAllergenRecall(reason)) return [];
   return detectAllergens(`${reason} ${productName}`);
 }
 
-/** Causes that are not one of the nine allergens tracked here. */
+/** Causes that are not one of the allergens tracked here. */
 const OTHER_CAUSE =
-  /\b(mustard|sul(?:ph|f)ites?|sul(?:ph|f)ur dioxide|lupin|celery|celeriac|barley|rye|oats?|tartrazine|antibiotics?|penicillin|veterinary medicines?)\b/i;
+  /\b(lupin|celery|celeriac|oats?|tartrazine|antibiotics?|penicillin|veterinary medicines?)\b/i;
 
 /**
  * The part of a notice title that gives the cause: "Pure Sesame Paste recalled
@@ -140,14 +148,14 @@ export function allergenPhrases(summary: string): string {
  * undeclared peanut" is a peanut recall, and a "non-dairy" dessert recalled for
  * peanut is not a milk recall. The whole title is read only when the notice
  * names no cause at all: then an extra tag is better than leaving the recall
- * out. A named cause outside the nine allergens (mustard, antibiotics) is a
+ * out. A named cause outside the tracked allergens (celery, antibiotics) is a
  * cause, so the product's name is not used for those.
  */
 export function undeclaredAllergens(notice: {
   title: string;
   reason?: string;
   summary?: string;
-}): Allergen[] {
+}): RecallAllergen[] {
   const { title, reason = "", summary = "" } = notice;
   if (!isAllergenRecall(`${title} ${reason}`)) return [];
   const mayContain = title.match(/\b(?:may contain|contain(?:s|ing))\b(.*?)(?=\bdue to\b|\bbecause\b|$)/i)?.[1] ?? "";
@@ -157,8 +165,8 @@ export function undeclaredAllergens(notice: {
   return OTHER_CAUSE.test(evidence) ? [] : detectAllergens(title);
 }
 
-export function detectAllergens(text: string): Allergen[] {
-  const found = new Set<Allergen>();
+export function detectAllergens(text: string): RecallAllergen[] {
+  const found = new Set<RecallAllergen>();
   for (const { allergen, pattern } of ALLERGEN_PATTERNS) {
     if (pattern.test(text)) found.add(allergen);
   }
@@ -198,7 +206,7 @@ export function recallFilename(recallDate: string, productName: string): string 
 export interface RecallDraft {
   product_name: string;
   brand?: string;
-  undeclared_allergens: Allergen[];
+  undeclared_allergens: RecallAllergen[];
   recall_reason: string;
   recall_date: string; // YYYY-MM-DD
   region: Geography;

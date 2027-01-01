@@ -21,8 +21,13 @@ import {
 } from "@/components/ui/select";
 import { RecallCard } from "@/components/content/RecallCard";
 import { getPublishedRecalls } from "@/content";
-import { ALLERGEN_LABELS, type Allergen, type RecallAlert } from "@/content/schemas";
-import { ALLERGEN_TINT_BG } from "@/components/content/allergen-tints";
+import {
+  ALLERGEN_SLUGS,
+  RECALL_ALLERGEN_LABELS,
+  type RecallAlert,
+  type RecallAllergen,
+} from "@/content/schemas";
+import { RECALL_ALLERGEN_TINT_BG } from "@/components/content/allergen-tints";
 import { cn } from "@/lib/utils";
 
 /** Radix Select can't take an empty string as an item value. */
@@ -70,15 +75,20 @@ const Recalls = () => {
 
   // Only offer allergens that actually appear, so no filter leads to nothing.
   const presentAllergens = useMemo(() => {
-    const set = new Set<Allergen>();
+    const set = new Set<RecallAllergen>();
     all.forEach((r) => r.undeclared_allergens.forEach((a) => set.add(a)));
-    return [...set].sort((a, b) => ALLERGEN_LABELS[a].localeCompare(ALLERGEN_LABELS[b]));
+    return [...set].sort((a, b) => RECALL_ALLERGEN_LABELS[a].localeCompare(RECALL_ALLERGEN_LABELS[b]));
   }, [all]);
+
+  // The buttons stay with the nine major allergens; the list has them all.
+  const quickAllergens = presentAllergens
+    .filter((a) => (ALLERGEN_SLUGS as readonly string[]).includes(a))
+    .slice(0, 6);
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
     return all.filter((r) => {
-      if (allergen && !r.undeclared_allergens.includes(allergen as Allergen)) return false;
+      if (allergen && !r.undeclared_allergens.includes(allergen as RecallAllergen)) return false;
       if (agency && r.agency !== agency) return false;
       if (q) {
         const haystack = `${r.product_name} ${r.brand ?? ""} ${r.recall_reason}`.toLowerCase();
@@ -181,7 +191,7 @@ const Recalls = () => {
                     <SelectItem value={ANY}>Any allergen</SelectItem>
                     {presentAllergens.map((a) => (
                       <SelectItem key={a} value={a}>
-                        {ALLERGEN_LABELS[a]}
+                        {RECALL_ALLERGEN_LABELS[a]}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -215,12 +225,12 @@ const Recalls = () => {
             </div>
 
             {/* One tap to the thing most people came for. */}
-            {presentAllergens.length > 0 && (
+            {quickAllergens.length > 0 && (
               <div className="mt-4 flex flex-wrap items-center gap-2">
                 <span className="font-inter text-sm text-muted-foreground">
                   Jump to:
                 </span>
-                {presentAllergens.slice(0, 6).map((a) => (
+                {quickAllergens.map((a) => (
                   <button
                     key={a}
                     type="button"
@@ -231,13 +241,13 @@ const Recalls = () => {
                     aria-pressed={allergen === a}
                     className={cn(
                       "rounded-full px-3 py-1.5 font-inter text-sm font-medium text-foreground transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                      ALLERGEN_TINT_BG[a],
+                      RECALL_ALLERGEN_TINT_BG[a],
                       allergen === a
                         ? "ring-2 ring-foreground/40"
                         : "opacity-80 hover:opacity-100",
                     )}
                   >
-                    {ALLERGEN_LABELS[a]}
+                    {RECALL_ALLERGEN_LABELS[a]}
                   </button>
                 ))}
                 {hasFilters && (

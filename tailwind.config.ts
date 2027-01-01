@@ -106,6 +106,10 @@ export default {
           soy: "hsl(var(--allergen-soy))",
           fish: "hsl(var(--allergen-fish))",
           shellfish: "hsl(var(--allergen-shellfish))",
+          mustard: "hsl(var(--allergen-mustard))",
+          sulfites: "hsl(var(--allergen-sulfites))",
+          barley: "hsl(var(--allergen-barley))",
+          rye: "hsl(var(--allergen-rye))",
         },
       },
       borderRadius: {

@@ -8,6 +8,7 @@ undeclared_allergens:
   - sesame
   - wheat
   - soy
+  - barley
 recall_reason: >-
   Allergens: Barley and wheat (gluten), egg, hazelnut (nuts), lactose and whey (milk), lecithin (soya), lupin, nuts,
   peanuts and sesame.
