@@ -44,7 +44,7 @@ const ALLERGEN_PATTERNS: AllergenPattern[] = [
       /\b(nuts|tree[ -]?nuts?|almonds?|cashews?|walnuts?|pecans?|hazelnuts?|filberts?|pistachios?|brazil[ -]?nuts?|macadamias?|chestnuts?|pine[ -]?nuts?|coconuts?)\b/i,
   },
   { allergen: "peanut", pattern: /\bpeanuts?\b/i },
-  { allergen: "milk", pattern: /\b(milk|dairy|caseins?|caseinates?|whey|lactose|creams?|butter|cheeses?)\b/i },
+  { allergen: "milk", pattern: /\b(milk|buttermilk|ghee|yogh?urts?|dairy|caseins?|caseinates?|whey|lactose|creams?|butter|cheeses?)\b/i },
   { allergen: "egg", pattern: /\b(eggs?|albumin)\b/i },
   { allergen: "sesame", pattern: /\b(sesames?|sesame seeds?|tahini|benne)\b/i },
   { allergen: "wheat", pattern: /\b(wheat|gluten|spelt|farro|durum|semolina|triticale)\b/i },
@@ -92,9 +92,9 @@ export function detectAllergensInReason(
   return detectAllergens(`${reason} ${productName}`);
 }
 
-/** Wording that says an allergen was left off a label, not merely a mix-up. */
-const UNDECLARED =
-  /\b(undeclared|unreported|not (?:been )?declared|improperly declared|allergens?)\b/i;
+/** Causes that are not one of the nine allergens tracked here. */
+const OTHER_CAUSE =
+  /\b(mustard|sul(?:ph|f)ites?|sul(?:ph|f)ur dioxide|lupin|celery|celeriac|barley|rye|oats?|tartrazine|antibiotics?|penicillin|veterinary medicines?)\b/i;
 
 /**
  * The part of a notice title that gives the cause: "Pure Sesame Paste recalled
@@ -109,19 +109,28 @@ export function statedCause(title: string): string {
 /**
  * The phrases of a full notice that name the undeclared allergen ("contains
  * egg, a known allergen"). FSIS titles often say only "an undeclared allergen",
- * so the summary is the one place it is named. Only these phrases are read:
- * the rest of a notice lists ingredients and says "meat, poultry, or egg
- * product".
+ * so the summary is the one place it is named. Only sentences about allergens
+ * or labels are read, and only what they say a product contains: the rest of a
+ * notice lists ingredients and says "meat, poultry, or egg product".
  */
 export function allergenPhrases(summary: string): string {
-  const patterns = [
-    /\bcontain(?:s|ed|ing)?\s((?:(?!\bcontain)[^.;]){1,80}?),?\s(?:(?:which|that)\s(?:is|are)\s)?(?:an?\s)?(?:known|undeclared)\sallergens?\b/gi,
-    /\bundeclared\s([^.;]{1,80})/gi,
-    /\ballerg(?:y|ies|ic)\sto\s([^.;]{1,40})/gi,
-  ];
-  return patterns
-    .flatMap((p) => [...summary.matchAll(p)].map((m) => m[1]))
-    .join("; ");
+  const sentences = summary.split(/[.;]\s+(?=[A-Z“"])/);
+  const about = /\ballergens?\b|\bundeclared\b|\bnot (?:been )?(?:declared|listed)\b/i;
+  const found: string[] = [];
+  sentences.forEach((sentence, i) => {
+    // "The products contain milk. These known allergens are not declared."
+    if (about.test(sentence) || /^these\b.*\ballergens?\b/i.test(sentences[i + 1] ?? "")) {
+      for (const part of sentence.split(/\bcontain(?:s|ed|ing)?\b/i).slice(1)) {
+        // "contain a cheese burrito that contains egg": the burrito is the
+        // product, the egg is what was left off its label.
+        if (!/\b(?:that|which)\s*$/i.test(part)) found.push(part);
+      }
+    }
+    for (const m of sentence.matchAll(/\bundeclared\s(.+)|\ballerg(?:y|ies|ic)\sto\s(.{1,60})/gi)) {
+      found.push(m[1] ?? m[2]);
+    }
+  });
+  return found.join("; ");
 }
 
 /**
@@ -130,8 +139,9 @@ export function allergenPhrases(summary: string): string {
  * A product's name is not evidence. "Pure Sesame Paste recalled due to
  * undeclared peanut" is a peanut recall, and a "non-dairy" dessert recalled for
  * peanut is not a milk recall. The whole title is read only when the notice
- * says an allergen is undeclared but names none where it should: then an extra
- * tag is better than leaving the recall out.
+ * names no cause at all: then an extra tag is better than leaving the recall
+ * out. A named cause outside the nine allergens (mustard, antibiotics) is a
+ * cause, so the product's name is not used for those.
  */
 export function undeclaredAllergens(notice: {
   title: string;
@@ -140,11 +150,11 @@ export function undeclaredAllergens(notice: {
 }): Allergen[] {
   const { title, reason = "", summary = "" } = notice;
   if (!isAllergenRecall(`${title} ${reason}`)) return [];
-  const named = detectAllergens(
-    [statedCause(title), reason, allergenPhrases(summary)].join(" ; "),
-  );
+  const mayContain = title.match(/\bmay contain\b(.*?)(?=\bdue to\b|\bbecause\b|$)/i)?.[1] ?? "";
+  const evidence = [statedCause(title), mayContain, reason, allergenPhrases(summary)].join(" ; ");
+  const named = detectAllergens(evidence);
   if (named.length > 0) return named;
-  return UNDECLARED.test(`${title} ${reason}`) ? detectAllergens(title) : [];
+  return OTHER_CAUSE.test(evidence) ? [] : detectAllergens(title);
 }
 
 export function detectAllergens(text: string): Allergen[] {
@@ -153,6 +163,17 @@ export function detectAllergens(text: string): Allergen[] {
     if (pattern.test(text)) found.add(allergen);
   }
   return Array.from(found);
+}
+
+/**
+ * The feed sometimes gives CFIA's internal server name ("rsams-drupal-nginx"),
+ * which nobody outside can open. The path is the same on the public site.
+ */
+export function publicCfiaUrl(link: string | undefined): string {
+  const base = "https://recalls-rappels.canada.ca";
+  if (!link) return `${base}/en`;
+  const { pathname } = new URL(link, base);
+  return base + pathname;
 }
 
 // ---------------- Slug + filename helpers ----------------

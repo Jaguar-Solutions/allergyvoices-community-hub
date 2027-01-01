@@ -1,7 +1,6 @@
 ---
 product_name: Aqua Gems brand Tempura Shrimp
 undeclared_allergens:
-  - shellfish
   - egg
 recall_reason: Aqua Gems brand Tempura Shrimp recalled due to undeclared egg.
 recall_date: '2026-08-13'

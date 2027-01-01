@@ -57,7 +57,9 @@ for (const file of readdirSync(RECALLS_DIR).filter((f) => f.endsWith(".md")).sor
   // undeclared-peanut"), which is not stored. "to" is dropped from them.
   const address = String(fm.source_url ?? "").split("/").pop() ?? "";
   const cause = statedCause(address.replace(/-/g, " ").replace(/\bdue\b/, "due to"));
-  const evidence = [reason, cause, fm.agency === "usda-fsis" ? allergenPhrases(body) : ""].join(" ; ");
+  // Some records hold the whole title as the reason.
+  const stated = /\brecalled (?:due|because)\b/i.test(reason) ? statedCause(reason) : reason;
+  const evidence = [stated, cause, fm.agency === "usda-fsis" ? allergenPhrases(body) : ""].join(" ; ");
 
   // 1. Not an allergen recall at all.
   if (!isAllergenRecall(reason)) {

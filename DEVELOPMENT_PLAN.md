@@ -34,7 +34,7 @@
 ## Front page and recall accuracy · 2027-01-01 (branch fix/front-page-2027-01-01)
 
 - [x] Returning visitors saw the site as it was on their last visit, recalls included. Pages now come from the network first. The saved copy still answers offline, after 4 seconds or on a server error.
-- [x] Recall tags: a product's name no longer counts as an undeclared allergen. 16 records corrected, including a USDA alert tagged milk that was for egg.
-- [x] Remove a sample recall and an antibiotic recall of milk from the published list.
+- [x] Recall tags: a product's name no longer counts as an undeclared allergen. 21 records corrected, including a USDA alert tagged milk that was for egg.
+- [x] Remove a sample recall, an antibiotic recall of milk and a mustard recall (not one of the nine allergens) from the published list. Two dead CFIA links repaired.
 - [x] Homepage: latest recalls after the opening section, restaurant invitation lower, directory card added, news excerpts cleaned.
 - [ ] Release (needs the owner's approval: pushing main deploys).

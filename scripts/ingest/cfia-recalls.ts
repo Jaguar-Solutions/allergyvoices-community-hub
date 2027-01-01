@@ -9,6 +9,7 @@
 import Parser from "rss-parser";
 import {
   isoDateOf,
+  publicCfiaUrl,
   stripHtml,
   undeclaredAllergens,
   writeRecall,
@@ -75,7 +76,7 @@ function toDraft(item: RssItem): RecallDraft | null {
     agency: "cfia",
     agency_recall_id: extractRecallNumber(item),
     recall_class: "unspecified",
-    source_url: item.link ?? "https://recalls-rappels.canada.ca/en",
+    source_url: publicCfiaUrl(item.link),
     body: body.length > 500 ? `**Full RSS description:**\n\n${body}` : "",
   };
 }

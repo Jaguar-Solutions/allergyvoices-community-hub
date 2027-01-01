@@ -173,7 +173,7 @@ const Index = () => {
         />
         <Container width="wide" className="relative">
           <div className="grid lg:grid-cols-2 gap-10 items-center">
-            <div className="space-y-6">
+            <div className="min-w-0 space-y-6">
               {/* Replaces a "calm, practical, family-first" chip that described
                   our tone. The scope of the directory is the thing a visitor
                   actually needs in the first second — nationwide in intent,
@@ -277,7 +277,7 @@ const Index = () => {
               All recalls <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
-          <ul className="mt-6 grid gap-4 md:grid-cols-3">
+          <ul className="mt-6 grid gap-4 lg:grid-cols-3">
             {LATEST_RECALLS.map((recall) => (
               <li key={recall.slug} className="min-w-0">
                 <RecallCard recall={recall} />
@@ -472,7 +472,10 @@ const Index = () => {
                   type="email"
                   placeholder="Enter your email"
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    setEmailError("");
+                  }}
                   className="flex-1 font-inter"
                   required
                 />

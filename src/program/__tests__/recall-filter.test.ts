@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
 
+import { getPublishedRecalls } from "@/content/loader";
+
 import {
   detectAllergens,
   detectAllergensInReason,
   isAllergenRecall,
+  publicCfiaUrl,
   undeclaredAllergens,
 } from "../../../scripts/ingest/shared";
 
@@ -140,6 +143,21 @@ describe("scope", () => {
   });
 });
 
+describe("official source links", () => {
+  it("replaces CFIA's internal server name", () => {
+    const good = "https://recalls-rappels.canada.ca/en/alert-recall/x";
+    expect(publicCfiaUrl("http://rsams-drupal-nginx/en/alert-recall/x")).toBe(good);
+    expect(publicCfiaUrl(good)).toBe(good);
+    expect(publicCfiaUrl(undefined)).toBe("https://recalls-rappels.canada.ca/en");
+  });
+
+  it("every published recall links to an agency's public site", () => {
+    const hosts = getPublishedRecalls().map((r) => new URL(r.source_url).hostname);
+    expect(hosts.length).toBeGreaterThan(0);
+    expect(hosts.filter((h) => !/(^|\.)(fda\.gov|usda\.gov|canada\.ca|food\.gov\.uk)$/.test(h))).toEqual([]);
+  });
+});
+
 describe("undeclaredAllergens: a product's name is not evidence", () => {
   it("tags only the undeclared allergen", () => {
     for (const [title, expected] of [
@@ -195,6 +213,39 @@ describe("undeclaredAllergens: a product's name is not evidence", () => {
         reason: "A possible health risk for anyone with an allergy to antibiotics (penicillin).",
       }),
     ).toEqual([]);
+  });
+
+  it("never drops a recall for bare misbranding wording", () => {
+    const cases: [string, string, string, string[]][] = [
+      ["FSIS Issues Public Health Alert for Chicken Nuggets That May Contain Cheese Due to Misbranding", "Misbranding", "The product may contain milk, which is not declared on the product label.", ["milk"]],
+      ["Example Foods Recalls Chicken Egg Rolls Containing Shrimp Due to Misbranding", "Misbranding", "The products contain shrimp, which is not declared on the product label.", ["shellfish"]],
+      ["FSIS Issues Public Health Alert for Chicken Burrito Product That May Contain Shrimp Due to Mislabeling", "Mislabeling", "", ["shellfish"]],
+      ["Example recalls Vegan Bar containing milk", "The product may be a health risk for anyone with an allergy.", "", ["milk"]],
+      ["Example Recalls Sausage That May Contain Milk Due to Misbranding and Undeclared Allergens", "Misbranding", "The product contains egg, a known allergen.", ["milk", "egg"]],
+    ];
+    for (const [title, reason, summary, expected] of cases) {
+      expect(undeclaredAllergens({ title, reason, summary }), title).toEqual(expected);
+    }
+  });
+
+  it("reads the ways an FSIS summary names allergens", () => {
+    const title = "Example Foods Recalls Entrees Due to Misbranding and Undeclared Allergens";
+    const cases: [string, string[]][] = [
+      ["The product contains milk, a known food allergen, which is not declared.", ["milk"]],
+      ["The product contains sesame, an allergen, which is not declared on the label.", ["sesame"]],
+      ["The products contain milk, soy, and wheat. These known allergens are not declared on the label.", ["milk", "wheat", "soy"]],
+      ["The products contain anchovies (fish), hydrolyzed soy protein, wheat flour, nonfat dry milk, sesame seeds and egg whites, known allergens, which are not declared.", ["fish", "milk", "egg", "sesame", "wheat", "soy"]],
+      ["The 12 oz. product contains buttermilk, a known allergen.", ["milk"]],
+    ];
+    for (const [summary, expected] of cases) {
+      const found = undeclaredAllergens({ title, reason: "Misbranding", summary: `${summary} ${FSIS_BOILERPLATE}` });
+      expect(found, summary).toEqual(expected);
+    }
+  });
+
+  it("does not tag the product when the cause is another allergen", () => {
+    expect(undeclaredAllergens({ title: "Almond Cookies recalled due to undeclared mustard" })).toEqual([]);
+    expect(undeclaredAllergens({ title: "Milk Chocolate recalled due to undeclared sulphites" })).toEqual([]);
   });
 
   it("recognises plurals and group words", () => {

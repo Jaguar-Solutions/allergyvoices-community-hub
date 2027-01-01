@@ -1,7 +1,6 @@
 ---
 product_name: Europena brand Gluten Free Black Garlic (Marinade)
 undeclared_allergens:
-  - wheat
   - soy
 recall_reason: Europena brand Gluten Free Black Garlic (Marinade) recalled due to undeclared soy.
 recall_date: '2026-09-17'

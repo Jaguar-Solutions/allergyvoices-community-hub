@@ -2,7 +2,6 @@
 product_name: Dal & Chal brand Butter Chicken Curry
 undeclared_allergens:
   - peanut
-  - milk
 recall_reason: Dal & Chal brand Butter Chicken Curry recalled due to undeclared peanut and mustard.
 recall_date: '2026-12-18'
 region: ca

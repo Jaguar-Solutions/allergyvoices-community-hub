@@ -1,7 +1,6 @@
 ---
 product_name: Factor brand Caprese Chicken Penne with Pesto Cream & Spinach
 undeclared_allergens:
-  - milk
   - egg
 recall_reason: Factor brand Caprese Chicken Penne with Pesto Cream & Spinach recalled due to undeclared egg.
 recall_date: '2026-12-16'

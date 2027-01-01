@@ -8,7 +8,7 @@ recall_date: '2026-12-01'
 region: ca
 agency: cfia
 recall_class: unspecified
-source_url: http://rsams-drupal-nginx/en/alert-recall/farm-boy-brand-vegan-tikka-masala-recalled-due-undeclared-peanut-and-sesame
+source_url: https://recalls-rappels.canada.ca/en/alert-recall/farm-boy-brand-vegan-tikka-masala-recalled-due-undeclared-peanut-and-sesame
 upcs: []
 status: published
 last_reviewed: '2026-12-02'
